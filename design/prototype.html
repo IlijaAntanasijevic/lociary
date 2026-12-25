@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LOCIARY</title>
+<meta name="claude:search" content="Clickable phone prototype of LOCIARY, a notes app that keeps books, videos and paper notebooks as equal sources on one shelf. It opens with a note of the day, search underlines matches in red pencil, and a book has covers, chapters, starred notes, a page map and an export. Ink blue squared-paper look. Commonplace book, reading notes, quotes, second brain, memory palace.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,700;1,7..72,400;1,7..72,700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#14161d);--ink:light-dark(#171a24,#eceef4);--soft:light-dark(#5a6072,#a4aabc);
+ --line:light-dark(#dcdfe8,#303543);--fill:light-dark(#f1f2f6,#20242f);--edge:light-dark(#8a90a3,#6a7188);
+ --head:light-dark(#2340a8,#1d2f78);--grid:light-dark(#3150bb,#263a8a);
+ --blue:light-dark(#2340a8,#9db1ff);--btn:light-dark(#2340a8,#3f5fd6);--red:light-dark(#c4202e,#ff7a80);
+ --pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4C18 1.6 34 4.8 52 3S84 1.8 99 3.6' fill='none' stroke='%23e23a45' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.app{position:relative;height:100dvh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+@media(min-width:600px){
+ body{display:grid;place-items:center;background-color:var(--head);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+ .app{width:404px;height:min(860px,100dvh - 40px);border-radius:32px;box-shadow:0 0 0 9px #10131c}
+}
+h1,h2,p{margin:0}h1:focus{outline:0}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+mark{background:var(--pen) 0 100%/100% 6px no-repeat;color:inherit;padding-bottom:4px;font-weight:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[hidden]{display:none!important}
+
+.top,.ink{background-color:var(--head);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:#fff}
+.top{padding:calc(20px + env(safe-area-inset-top)) 16px 20px}
+.bar.ink{border:0}.ink .tb{color:#fff}.ink :focus-visible{outline-color:#fff}
+.top h1{display:inline-block;font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.02em;padding-bottom:9px;background:var(--pen) 0 100%/100% 8px no-repeat}
+.find{display:flex;align-items:center;gap:10px;height:52px;margin-top:16px;padding:0 16px;border-radius:12px;background:var(--bg);color:var(--soft)}
+.bar{display:flex;align-items:center;gap:4px;min-height:56px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;border-bottom:1px solid var(--line);flex:none}
+.bar h1{flex:1;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none}
+.tb{height:44px;padding:0 12px;font-weight:700;color:var(--blue);display:grid;place-items:center;border-radius:10px}
+.bar input{flex:1;height:44px;border:0;background:none;outline:0;font-size:18px;padding:0 4px}
+.bar input::-webkit-search-cancel-button{display:none}
+
+.row{display:flex;align-items:center;justify-content:space-between;padding:22px 16px 10px}
+.row h2,.sub{font-size:19px;font-weight:700}
+.row a{color:var(--blue);font-weight:600;min-height:44px;margin:-11px 0;display:flex;align-items:center}
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:2px 16px 6px;scroll-padding:16px;scroll-snap-type:x proximity;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.shelf>a{flex:none;scroll-snap-align:start}
+.cap{display:block;margin-top:7px;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book{display:flex;flex-direction:column;justify-content:space-between;width:100px;height:150px;padding:11px 8px 11px 16px;border-radius:3px 7px 7px 3px;color:#fff;position:relative;overflow:hidden}
+.book::before{content:"";position:absolute;inset:0 auto 0 7px;width:1.5px;background:#0003}
+.book b{font:500 16px/1.2 Literata,Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.book i{font-style:normal;font-size:13px;line-height:1.2}
+.art{display:block;width:100px;height:150px;border-radius:3px;outline:1px solid #0002;outline-offset:-1px;flex:none}
+.mini .art{width:42px;height:63px}.hero .art{width:96px;height:144px}
+.vid{display:flex;flex-direction:column;justify-content:space-between;width:208px;height:117px;padding:12px;border-radius:9px;background:#20242f;color:#fff;border:1px solid light-dark(#20242f,#3b4152)}
+.vid b{font-size:16px;line-height:1.22;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vid span{display:flex;align-items:center;gap:8px;font-size:14px}
+.vid svg{width:26px;height:26px;fill:#fff}
+.nb{display:block;width:124px;height:156px;border-radius:5px 12px 12px 5px;padding:26px 12px 0 26px;position:relative}
+.nb::before{content:"";position:absolute;inset:0 auto 0 0;width:14px;border-radius:5px 0 0 5px;background:#0000003d}
+.nb b{display:block;background:#fff;color:#171a24;border-radius:3px;padding:8px 8px 9px;font-size:14px;line-height:1.2;font-weight:700;max-height:86px;overflow:hidden;overflow-wrap:anywhere}
+.mini .book{width:42px;height:58px;padding:0}.mini .vid{width:64px;height:38px;padding:0;align-items:center;justify-content:center;border-radius:6px}.mini .nb{width:44px;height:56px;padding:12px 6px 0 18px;border-radius:4px 7px 7px 4px}
+.mini .nb b{height:12px;padding:0;font-size:0}.mini .book *,.mini .vid b{display:none}
+.mini{width:64px;flex:none;display:grid;place-items:center}
+
+.src{display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.note{display:flex;border-bottom:1px solid var(--line);scroll-margin-top:var(--th,0px)}
+.note>a{flex:1;display:flex;gap:12px;padding:14px 0 14px 16px}
+.st{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--soft)}
+.st svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.st[aria-pressed=true]{color:var(--red)}.st[aria-pressed=true] svg{fill:currentColor}
+.day{display:block;margin:16px 16px 0;padding:15px 17px 14px;border-radius:12px;background:var(--fill)}
+.day b{display:block;font-size:14px;font-weight:600}.day small{font-size:14px;color:var(--soft)}
+.day q{quotes:none;font:19px/1.42 Literata,Georgia,serif;margin:5px 0 7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.src{align-items:center}.src b{display:block;font-weight:700;line-height:1.25}
+.src small,.note small{font-size:14px;color:var(--soft)}
+.note a>span:last-child{flex:1}
+.note .loc{flex:0 0 64px;white-space:nowrap;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.note b{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.note p{font:16px/1.45 Literata,Georgia,serif;margin:4px 0 2px;padding-bottom:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.only{display:inline-block;font-size:14px;font-weight:600;padding:2px 8px;margin:4px 0;border:1.5px dashed var(--soft);border-radius:6px}
+.hero{display:flex;gap:16px;align-items:center;padding:20px 16px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:25px;line-height:1.12;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+.hero p{margin-top:5px}.hero{border:0}
+.hero .book b,.hero .vid b{font-size:14px}.hero .vid{width:150px;height:92px;flex:none}.hero .book{width:96px;height:144px;flex:none}.hero .nb{width:124px;height:148px;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;flex:none}
+.chips button{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--fill);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sub{padding:14px 16px 6px;font-size:17px}
+.later{margin:20px 16px;padding:16px;border:1.5px dashed var(--line);border-radius:12px;color:var(--soft)}
+.later b{display:block;color:var(--ink)}
+.empty{padding:36px 24px;text-align:center}.empty b{font-size:19px;display:block}.empty p{color:var(--soft);margin:6px 0 18px}
+
+.read{padding:24px 20px 8px}
+.read .kind{color:var(--soft);font-weight:600}
+.read h1{font-size:24px;line-height:1.18;font-weight:800;margin:4px 0 16px;overflow-wrap:anywhere}
+.read blockquote{margin:0;font:400 20px/1.55 Literata,Georgia,serif;overflow-wrap:anywhere}
+.where{margin:20px 20px 0;padding-top:18px;border-top:1px solid var(--line)}
+.where h2{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:10px}
+.where .src{padding:0;border:0;margin-bottom:12px}
+.where .big{display:block;color:var(--blue);font-weight:700;font-size:18px;margin-top:2px}
+.b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;font-weight:700;background:var(--fill);width:100%;text-align:center}
+.b.p{background:var(--btn);color:#fff}.b.d{color:var(--red)}
+.acts{display:grid;gap:10px;padding:26px 20px 0}
+.fab{position:absolute;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:20px;background:var(--btn);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 4px var(--bg)}
+.fab svg{width:28px;height:28px}
+.foot{padding:26px 16px 0;font-size:14px;color:var(--soft)}
+.foot button{min-height:44px;margin-right:18px;color:var(--blue);font-weight:600}
+
+form{padding:16px}
+.f{margin-bottom:16px}label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+.f input,.f select{width:100%;min-height:48px;border:1.5px solid var(--edge);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}
+.f select{appearance:none;padding-right:42px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23838aa0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/20px no-repeat var(--bg)}
+.f [aria-invalid=true]{border-color:var(--red)}
+.hint{font-size:14px;color:var(--soft);margin-top:5px}.err{font-size:14px;font-weight:600;color:var(--red);margin-top:5px}
+fieldset{border:0;margin:0 0 16px;padding:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--fill)}
+.seg label{margin:0}.seg span{display:grid;place-items:center;height:44px;border-radius:9px}
+.seg input,.sw input{position:absolute;opacity:0}
+.seg :checked+span{background:var(--btn);color:#fff}
+.seg :focus-visible+span,.sw :focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.new{padding:14px 14px 1px;border-radius:12px;background:var(--fill);margin-bottom:16px}
+.sw{display:flex;gap:8px}.sw label{margin:0}.sw span{display:block;width:44px;height:44px;border-radius:10px;border:4px solid var(--fill)}
+.sw :checked+span{box-shadow:0 0 0 3px var(--ink)}
+
+.sug button{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;text-align:left;border-top:1px solid var(--line)}
+.sug b{display:block;line-height:1.25}.sug small{font-size:14px;color:var(--soft)}.sug{margin:-6px 0 14px}
+.doc{padding:22px 20px;overflow-wrap:anywhere}.doc h1{font-size:28px;line-height:1.12;font-weight:800}.doc h2{font-size:20px;margin:28px 0 4px}
+.doc h3{font-size:16px;margin:0 0 4px}.doc section{padding:14px 0;border-top:1px solid var(--line)}.doc section>p{font-weight:700;font-size:15px;color:var(--blue);margin-bottom:3px}
+.doc .rich{font:17px/1.55 Literata,Georgia,serif}.send{padding:16px 20px;background:var(--fill)}
+.two{display:flex;gap:10px}.two>:first-child{flex:1}.two>:not(:first-child){flex:0 0 112px}
+.rich b,.rich i{display:inline;line-height:inherit}.rich b{font-weight:700}.rich i{font-style:italic}
+.rich ul{margin:.35em 0;padding-left:1.25em}.rich li{margin:.2em 0}.rich li::marker{color:var(--blue)}
+.note .rich{font:17px/1.55 Literata,Georgia,serif;margin:4px 0 6px;overflow-wrap:anywhere}
+.note p:first-child,.note .rich:first-child{margin-top:0}
+.tools{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.tools>div:first-child{display:flex;gap:8px}.tools .st{width:44px;height:44px;background:var(--fill)}
+.tools input{flex:1;height:44px;border:1.5px solid var(--edge);border-radius:10px;background:none;padding:0 12px;font-size:16px}
+.tgl{display:flex;padding:3px;border-radius:11px;background:var(--fill);flex:none}
+.tgl button{height:38px;padding:0 11px;border-radius:8px;font-weight:600;font-size:15px}
+.tgl [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.map{display:flex;margin-top:8px}
+.map button{flex:1;min-height:48px;font-size:13px;color:var(--soft);text-align:left;font-variant-numeric:tabular-nums}
+.map span{display:block;position:relative;height:24px;background:var(--fill);border-right:2px solid var(--bg);margin-bottom:3px;overflow:hidden}
+.map i{position:absolute;top:4px;bottom:4px;width:2px;background:#e23a45;border-radius:1px}.map i.s{top:0;bottom:0;width:4px;margin-left:-1px}
+.map [aria-current=true]{color:var(--ink);font-weight:700}.map [aria-current=true] span{box-shadow:inset 0 -3px var(--ink)}
+.map :disabled{opacity:.5;cursor:default}
+.grp{display:flex;justify-content:space-between;align-items:baseline;padding:20px 16px 8px;font-size:17px;font-weight:700;border-bottom:1px solid var(--line);scroll-margin-top:var(--th,0px)}
+.grp small{flex:none;margin-left:12px;font-size:14px;font-weight:400;color:var(--soft)}
+.ed{border:1.5px solid var(--edge);border-radius:10px}
+.ed:focus-within{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue)}
+.fmt{position:sticky;top:0;z-index:1;display:flex;gap:2px;padding:3px;background:var(--fill);border-radius:8.5px 8.5px 0 0}
+.fmt button{min-width:46px;height:44px;border-radius:8px;display:grid;place-items:center;font-size:18px}
+.fmt [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fmt .full{margin-left:auto;padding:0 12px;font-size:15px;font-weight:600;color:var(--blue)}
+#text{min-height:168px;padding:12px;font:17px/1.55 Literata,Georgia,serif;outline:0;white-space:pre-wrap;overflow-wrap:anywhere}
+form.full{padding:0}form.full>:not(.write),form.full .write>:not(.ed){display:none}form.full .f{margin:0}
+form.full .ed{border:0;box-shadow:none}form.full .fmt{border-radius:0;padding:4px 12px}form.full #text{min-height:60dvh;padding:18px 20px;font-size:18px}
+
+dialog{width:min(340px,100% - 32px);border:0;border-radius:18px;padding:22px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0a0c12a6}
+dialog h2{font-size:20px;line-height:1.2}dialog p{margin:8px 0 18px;color:var(--soft)}dialog div{display:grid;gap:8px}
+.toast{position:absolute;left:16px;right:92px;bottom:calc(26px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:13px 16px;font-weight:600}
+.toast:empty{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="bar"></div>
+  <main id="main"></main>
+  <a class="fab" id="fab" href="#new" aria-label="Add a note"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div><button class="b d" id="askY"></button><button class="b" id="askN" autofocus></button></div></dialog>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id), main = $('main');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const BACK = icon('M15 5l-7 7 7 7'), X = icon('M6 6l12 12M18 6L6 18'), FIND = icon('M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20');
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+const COLORS = {blue: '#2f56c9', black: '#2a2d38', green: '#1f7a50', yellow: '#d99a12', purple: '#7460b8'};
+const COVERS = ['#1d5e6b', '#7a3558', '#2f4a8f', '#4b6b2f', '#8a5a1c', '#554a8c'];
+
+/* ---------- Examples ---------- */
+// A heavily underlined book: [page, text, title, kind]. Text: **bold**, *italic*, "- " list item.
+const BIG_NOTES = [
+  [9, 'We think the body carries the head around. Often it is the other way: the body decides where the thought will go.'],
+  [14, 'Sit all day and you end the day with a tired head and a **restless body**. That is why you cannot fall asleep.'],
+  [17, 'Walking is the oldest way of thinking.'],
+  [23, 'The first step is always awkward. The tenth goes unnoticed.'],
+  [28, 'The question is not how much you exercise, but *how long you sit without a break*.', 'Breaks matter more than workouts'],
+  [41, 'A day without movement does not hurt right away. That is the problem.'],
+  [46, 'Try this: stand up after every page I copy out.', '', 'thought'],
+  [52, 'A habit is not built by willpower, but by moving the obstacle half a metre away.'],
+  [58, 'Three things the author does before studying:\n- a ten-minute brisk walk\n- a glass of water\n- **one question** she wants answered', 'Before studying'],
+  [63, 'Memory likes rhythm. A step is a rhythm you always carry with you.'],
+  [71, 'Tiredness after a walk is *clean*: you know where it came from.'],
+  [77, 'We do not remember what we read, but what we did with it.'],
+  [84, 'When a thought gets stuck, change rooms. The mind takes doors more seriously than you think.'],
+  [96, 'Learning on the move is not a trick for the impatient. It is a return to the old way.'],
+  [103, 'Concentration is not a grip. It is **letting go of everything else**.'],
+  [109, 'A child does not sit still because it has not yet forgotten what a body is for.'],
+  [118, 'Here the author describes her working day and why she stopped counting hours.\n\nFirst she tracked *how long* she worked. The numbers looked good and the work stood still. Then she wrote down only **the moments she understood something**, and saw that nearly all of them came after a break: on the stairs, in the hallway, on the way to the shop.\n\nShe draws three rules from it:\n- the hard problem comes *before* the walk, the answer after it\n- the phone stays home, because it fills the gap where a thought begins\n- the note is written at once, even if it is **one word**\n\nThe third rule matters most to me. This is exactly what happens: I remember that I understood something, but not what it was.', 'A working day without counting hours', 'thought'],
+  [126, 'Rest is not the reward for work. It is the other half of it.'],
+  [131, 'Attention comes back sooner when you stop calling it.'],
+  [147, 'Switch tasks too often and you pay a *toll* at every crossing.', 'The cost of switching'],
+  [152, 'A bad night and a bad day feed each other. Break whichever is easier.'],
+  [158, 'Sleep is the only studying that works **while you do not**.'],
+  [166, 'Evening begins the moment you turn off the brightest light.'],
+  [174, 'Compare with the lecture on sleep and memory. Same conclusion, different road.', 'Link to the lecture', 'thought'],
+  [189, 'Fear of a mistake weighs more than the mistake, because it lasts longer.'],
+  [193, 'The body stores failure as tension. Loosen it first, analyse later.'],
+  [204, 'Four signs you need a break:\n- you read the same line three times\n- you look for food but are not hungry\n- you open your phone *for no reason*\n- everything seems equally important', 'Signs you need a break'],
+  [211, 'Boredom is a room. The trouble is that we furnish it at once.'],
+  [226, 'A habit that depends on your mood is not a habit. It is luck.'],
+  [238, 'Better a poor walk every day than a perfect one once a month.'],
+  [245, 'When the body stops, worry speeds up.'],
+  [257, 'Do not wait for motivation before you move. It **comes after**, a few minutes late.', 'Motivation runs late'],
+  [263, 'Every change looks like a waste of time at first.'],
+  [281, 'The mind is bad at telling an important task from a loud one. That part is your job.'],
+  [296, 'Old knowledge is not a burden. Knowledge you cannot find is.', 'Why I keep all this in one place'],
+  [308, 'The longest road is the one you choose again every morning.'],
+  [319, 'Progress shows when you look back, rarely while it lasts.'],
+  [337, 'If you remember one thing from this book: **stand up**.']
+].map(([page, text, title = '', kind = 'quote'], i) => ({id: 101 + i, kind, title, text, sourceId: 11, page, chapter: 1 + [50, 96, 150, 185, 230].filter(x => page > x).length, star: [17, 58, 77, 103, 118, 158, 204, 257, 296].includes(page)}));
+const SAMPLE = {
+  sources: [
+    {id: 11, type: 'book', title: 'The Moving Mind', author: 'Nina Valter', art: 0, chapters: [{id: 1, name: '1. The seated mind'}, {id: 2, name: '2. The first step'}, {id: 3, name: '3. Attention in motion'}, {id: 4, name: '4. The night shift'}, {id: 5, name: '5. Fear and rest'}, {id: 6, name: '6. Badly, every day'}]},
+    {id: 1, type: 'book', title: 'Quiet Mornings', author: 'Lena Vidor', art: 1},
+    {id: 2, type: 'book', title: 'Why We Put Things Off', author: 'Marcus Stannin', art: 2},
+    {id: 3, type: 'book', title: 'Attention Is a Muscle', author: 'Iva Cordune', art: 3},
+    {id: 4, type: 'book', title: 'The Student and the Café', author: 'Paul Ristan'},
+    {id: 5, type: 'video', title: 'Sleep and memory, lecture three', author: 'The Sleep Lab Hour'},
+    {id: 6, type: 'video', title: 'How dopamine really works', author: 'Plain Neuro'},
+    {id: 7, type: 'video', title: 'Me at the zoo', author: 'jawed', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw'},
+    {id: 21, type: 'notebook', title: 'Blue notebook', color: 'blue'},
+    {id: 22, type: 'notebook', title: 'Black notebook', color: 'black'},
+    {id: 23, type: 'notebook', title: 'Lectures', color: 'green'}
+  ],
+  notes: [...BIG_NOTES,
+    {id: 1, kind: 'quote', title: 'Habits start with a place', text: 'Small habits are remembered by place, not by decision. Put the book on your pillow and you will read tonight.', sourceId: 1, page: 84},
+    {id: 2, kind: 'quote', title: 'First hour without a phone', text: 'Give the first hour of the day to other people\'s messages and you spend the rest paying it back.', sourceId: 1, page: 12},
+    {id: 3, kind: 'thought', title: 'Try: reading before coffee', text: 'Ten pages before coffee, two weeks in a row. Then compare it with reading in the evening.', sourceId: 21, page: 9},
+    {id: 4, kind: 'quote', title: 'Putting off is not laziness', star: true, text: 'We do not put off the task, but the feeling that comes with it. Name the feeling and the task gets smaller.', sourceId: 2, page: 31},
+    {id: 5, kind: 'quote', title: 'The five-minute rule', text: 'Make a deal with yourself for the start only. The end usually takes care of itself.', sourceId: 2, page: 57},
+    {id: 6, kind: 'thought', title: 'List of things I keep putting off', text: '', sourceId: 22, page: 14},
+    {id: 7, kind: 'quote', title: 'Attention gets tired', text: 'Attention is not a lamp that stays on. It is a muscle: it tires, rests and grows stronger.', sourceId: 3, page: 19},
+    {id: 8, kind: 'quote', title: 'A good student asks', text: 'A good student does not know more answers. They stay with the question longer.', sourceId: 4, page: 66},
+    {id: 9, kind: 'thought', title: 'Sleep settles what we learned', star: true, text: 'Studying before bed only makes sense if I really sleep afterwards. Go over it again in the morning, briefly.', sourceId: 5, sec: 760},
+    {id: 10, kind: 'thought', title: 'Sketch of the sleep stages', text: '', sourceId: 23, page: 24},
+    {id: 11, kind: 'quote', title: 'Dopamine is anticipation', text: 'Dopamine does not reward what you have. It pushes you towards what you expect.', sourceId: 6, sec: 248},
+    {id: 12, kind: 'thought', title: 'Why scrolling never fills you up', text: 'Every next clip is a possibility, not a reward. So there is no natural end.', sourceId: 6, sec: 905},
+    {id: 13, kind: 'thought', title: 'Test: open a video at the exact second', text: 'This is a real video, so you can try the button that opens it at the saved time.', sourceId: 7, sec: 5},
+    {id: 14, kind: 'thought', title: 'Questions for the professor about memory', text: '', sourceId: 23, page: 40}
+  ]
+};
+// Stand-ins for the photos of real covers that the app will load from a book database.
+const label = (x, y, size, fill, ...l) => l.map((t, i) => `<text x="${x}" y="${y + i * size * 1.08}" font-size="${size}" fill="${fill}" font-weight="800" font-family="Figtree,sans-serif">${t}</text>`).join('');
+const ART = [
+  `<rect width="100" height="150" fill="#f2682a"/><circle cx="24" cy="118" r="15" fill="#17120f"/><circle cx="52" cy="98" r="15" fill="#17120f"/><circle cx="80" cy="78" r="15" fill="#fff"/>${label(9, 24, 15, '#17120f', 'The Moving', 'Mind')}`,
+  `<rect width="100" height="150" fill="#bfe0ea"/><circle cx="50" cy="104" r="28" fill="#ffd75e"/><rect y="104" width="100" height="46" fill="#24566b"/>${label(9, 26, 17, '#163945', 'Quiet', 'Mornings')}`,
+  `<rect width="100" height="150" fill="#f7f7f5"/><rect x="9" y="96" width="80" height="7" fill="#d4212f"/><rect x="9" y="110" width="52" height="7" fill="#d4212f"/><rect x="9" y="124" width="20" height="7" fill="#d4212f"/>${label(9, 26, 17, '#111', 'Why We', 'Put', 'Things Off')}`,
+  `<rect width="100" height="150" fill="#1f6f5c"/><path d="M0 150C20 80 80 80 100 150Z" fill="#f3c9d3"/>${label(9, 24, 14, '#fff', 'Attention', 'Is a Muscle')}`,
+  `<rect width="100" height="150" fill="#f4d9e0"/><path d="M50 150V84M50 112C30 112 24 98 24 84C42 84 50 96 50 112C50 96 60 88 76 88C76 104 66 112 50 112" fill="#2e7d4f" stroke="#2e7d4f" stroke-width="3"/>${label(9, 25, 14, '#3a1420', 'The Garden', 'of Habits')}`,
+  `<rect width="100" height="150" fill="#1c2350"/><circle cx="66" cy="70" r="22" fill="#f1ead2"/><circle cx="57" cy="64" r="20" fill="#1c2350"/>${label(9, 124, 20, '#f1ead2', 'Deep', 'Rest')}`,
+  `<rect width="100" height="150" fill="#ffcf33"/>${label(22, 128, 96, '#1a1a1a', '?')}${label(9, 22, 14, '#1a1a1a', 'Small', 'Questions')}`,
+  `<rect width="100" height="150" fill="#8c2f39"/><rect x="26" y="62" width="48" height="88" fill="#f6e7d8"/><circle cx="64" cy="108" r="3" fill="#8c2f39"/>${label(9, 24, 14, '#f6e7d8', 'The Listening', 'Room')}`
+];
+const CATALOG = [['The Moving Mind', 'Nina Valter'], ['Quiet Mornings', 'Lena Vidor'], ['Why We Put Things Off', 'Marcus Stannin'], ['Attention Is a Muscle', 'Iva Cordune'], ['The Garden of Habits', 'Ada Fennimore'], ['Deep Rest', 'Tomas Haleby'], ['Small Questions', 'Ruth Okellin'], ['The Listening Room', 'Jon Averinck']].map(([title, author], art) => ({title, author, art}));
+const KEY = 'lociary-v2', clone = o => JSON.parse(JSON.stringify(o));
+let db, canStore = true;
+try { db = JSON.parse(localStorage.getItem(KEY)); } catch { canStore = false; }
+db ||= clone(SAMPLE);
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { canStore = false; } };
+const nextId = list => Math.max(0, ...list.map(x => x.id)) + 1;
+const src = id => db.sources.find(s => s.id === id);
+
+/* ---------- Search ---------- */
+// Returns the text without accents plus each character's position in the original; "đ" reads as "dj".
+const fold = s => {
+  let out = '', at = [];
+  for (let i = 0; i < s.length; i++) {
+    let c = s[i].toLowerCase().normalize('NFD')[0];
+    if (c === 'đ') { c = 'dj'; at.push(i); }
+    at.push(i); out += c;
+  }
+  return {out, at};
+};
+// shortcut: strips common English and Serbian endings only (misses run/running); use a real stemmer per language if it gets in the way
+const stem = w => { for (const e of ['ama', 'ima', 'ies', 'ing', 'es', 'ed', 'a', 'e', 'i', 'o', 'u', 's', 'y']) if (w.endsWith(e) && w.length - e.length >= 4) return w.slice(0, -e.length); return w; };
+const words = q => fold(q).out.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(stem);
+const isW = c => !!c && /[\p{L}\p{N}]/u.test(c);
+const hit = (t, w) => { for (let i = -1; (i = t.indexOf(w, i + 1)) >= 0;) if (!isW(t[i - 1])) return i; return -1; };
+const has = (s, w) => hit(fold(s || '').out, w) >= 0;
+const paint = (s, ws) => {
+  if (!ws?.length) return esc(s);
+  const {out, at} = fold(s); let html = '', last = 0;
+  for (const m of out.matchAll(/[\p{L}\p{N}]+/gu)) if (ws.some(w => m[0].startsWith(w))) {
+    const a = at[m.index], b = at[m.index + m[0].length] ?? s.length;
+    html += esc(s.slice(last, a)) + '<mark>' + esc(s.slice(a, b)) + '</mark>'; last = b;
+  }
+  return html + esc(s.slice(last));
+};
+const cut = (s, ws) => {
+  const {out, at} = fold(s), p = Math.min(...(ws || []).map(w => hit(out, w)).filter(i => i >= 0).map(i => at[i]));
+  if (!isFinite(p) || p < 90) return s;
+  return '…' + s.slice(s.indexOf(' ', p - 50) + 1);
+};
+/* ---------- Styled text ---------- */
+// Stored as plain text with marks (a subset of Markdown), so it stays readable outside the app.
+const runs = l => {
+  let b = false, i = false, t = ''; const o = [], push = () => { if (t) o.push({t, b, i}); t = ''; };
+  for (let k = 0; k < l.length; k++) {
+    if (l[k] === '\\' && k + 1 < l.length) t += l[++k];
+    else if (l[k] === '*') { push(); if (l[k + 1] === '*') { b = !b; k++; } else i = !i; }
+    else t += l[k];
+  }
+  push(); return o;
+};
+const lines = md => md.split('\n').map(l => l.startsWith('- ') ? {li: true, r: runs(l.slice(2))} : {r: runs(l)});
+const plain = (md, sep = ' ') => lines(md || '').map(l => (l.li ? '• ' : '') + l.r.map(x => x.t).join('')).filter(l => l || sep !== ' ').join(sep);
+const rich = (md, ws) => {
+  let h = '', ul = false;
+  for (const l of lines(md || '')) {
+    if (!!l.li !== ul) { h += ul ? '</ul>' : '<ul>'; ul = !ul; }
+    const t = l.r.map(x => { let y = paint(x.t, ws); if (x.i) y = `<i>${y}</i>`; return x.b ? `<b>${y}</b>` : y; }).join('') || '<br>';
+    h += l.li ? `<li>${t}</li>` : `<div>${t}</div>`;
+  }
+  return h + (ul ? '</ul>' : '');
+};
+const toMd = root => {
+  const out = []; let c = null;
+  const line = li => out.push(c = {li, r: []}), end = () => { if (c?.r.length) c = null; };
+  const add = (t, b, i) => { if (!c) line(); const p = c.r.at(-1); p && p.b === b && p.i === i ? p.t += t : t && c.r.push({t, b, i}); };
+  const walk = (n, b, i) => {
+    if (n.nodeType === 3) return n.data.replace(/\u00a0/g, ' ').split('\n').forEach((t, k) => { if (k) { if (!c) line(); c = null; } if (t) add(t, b, i); });
+    if (n.nodeType !== 1) return;
+    if (n.tagName === 'BR') { if (!c) line(); c = null; return; }
+    const w = n.style.fontWeight, f = n.style.fontStyle, block = /^(DIV|P|UL|OL|LI|H\d|BLOCKQUOTE)$/.test(n.tagName);
+    b = w ? w === 'bold' || +w >= 600 : b || /^(B|STRONG)$/.test(n.tagName); i = f ? f === 'italic' : i || /^(I|EM)$/.test(n.tagName);
+    if (block) end(); if (n.tagName === 'LI') { c = null; line(true); }
+    n.childNodes.forEach(x => walk(x, b, i));
+    if (block) c = null;
+  };
+  root.childNodes.forEach(n => walk(n, false, false));
+  return out.map(l => (l.li ? '- ' : '') + l.r.map(({t, b, i}) => {
+    const [, a, m, z] = t.match(/^(\s*)([^]*?)(\s*)$/), k = (b ? '**' : '') + (i ? '*' : '');
+    return m ? a + k + m.replace(/[\\*]/g, '\\$&') + k + z : t;
+  }).join('')).join('\n').replace(/^\s*\n|\s+$/g, '');
+};
+
+const search = (q, f) => {
+  const ws = words(q), own = n => n.title + ' ' + plain(n.text);
+  const all = n => { const s = src(n.sourceId); return [own(n), s.title, s.author, chapterOf(n)?.name].join(' '); };
+  const pass = n => f === 'all' || src(n.sourceId).type === f;
+  const score = n => ws.filter(w => has(own(n), w)).length;
+  const notes = db.notes.filter(n => pass(n) && ws.every(w => has(all(n), w))).sort((a, b) => score(b) - score(a) || b.id - a.id);
+  const sources = !ws.length ? [] : db.sources.filter(s => (f === 'all' || f === s.type) && ws.every(w => has(s.title + ' ' + (s.author || ''), w)));
+  return {ws, notes, sources};
+};
+
+/* ---------- Time and links ---------- */
+const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, z = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${z}` : `${m}:${z}`; };
+const link = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x : null; } catch { return null; } };
+const isYT = u => /(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname);
+// Takes 12:40, 12,40, 12.40, 1:02:03, minutes only, or a link with a time. null means not valid.
+const parseTime = v => {
+  v = v.trim();
+  const u = link(v);
+  if (u) {
+    const t = u.searchParams.get('t') || u.searchParams.get('start') || '', m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+    return t && m ? (m[1] || 0) * 3600 + (m[2] || 0) * 60 + +(m[3] || 0) : null;
+  }
+  if (!/^\d+([:.,]\d{1,2}){0,2}$/.test(v)) return null;
+  const p = v.split(/[:.,]/).map(Number);
+  if (p.slice(1).some(x => x > 59)) return null;
+  return p.length === 1 ? p[0] * 60 : p.reduce((a, x) => a * 60 + x, 0);
+};
+const openAt = (url, sec) => { const u = link(url); if (u && isYT(u) && sec != null) u.searchParams.set('t', sec + 's'); return u?.href; };
+
+/* ---------- Screen parts ---------- */
+const pl = n => n + (n === 1 ? ' note' : ' notes');
+const TYPES = {book: 'Book', video: 'Video', notebook: 'Notebook'};
+const notesOf = s => db.notes.filter(n => n.sourceId === s.id);
+const chapterOf = n => src(n.sourceId).chapters?.find(c => c.id === n.chapter);
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>';
+const starBtn = n => `<button class="st" data-star="${n.id}" aria-pressed="${!!n.star}" aria-label="Star this note">${STAR}</button>`;
+const count = s => { const l = notesOf(s), k = l.filter(n => n.star).length; return pl(l.length) + (k ? `, ${k} starred` : ''); };
+const cover = s => s.type === 'notebook' ? `<span class="nb" style="background:${COLORS[s.color]}"><b>${esc(s.title)}</b></span>`
+  : ART[s.art] ? `<svg class="art" viewBox="0 0 100 150" role="img" aria-label="${esc(s.title)}, ${esc(s.author)}">${ART[s.art]}</svg>`
+  : s.type === 'book' ? `<span class="book" style="background:${COVERS[s.id % COVERS.length]}"><b>${esc(s.title)}</b><i>${esc(s.author)}</i></span>`
+  : `<span class="vid"><b>${esc(s.title)}</b><span>${PLAY}</span></span>`;
+const href = s => `#source-${s.id}`;
+const srcRow = (s, ws) => `<a class="src" href="${href(s)}"><span class="mini">${cover(s)}</span><span><b>${paint(s.title, ws)}</b><small>${s.author ? paint(s.author, ws) + ', ' : ''}${pl(notesOf(s).length)}</small></span></a>`;
+const place = n => src(n.sourceId).type === 'video' ? (n.sec != null ? clock(n.sec) : '') : n.page ? 'p. ' + n.page : '';
+const badge = n => n.text ? '' : `<span class="only">${src(n.sourceId).type === 'notebook' ? 'Only on paper' : 'No text yet'}</span><br>`;
+const noteRow = (n, ws, full, inSource) => {
+  const t = plain(n.text);
+  const s = src(n.sourceId), bits = [];
+  if (!inSource) bits.push(paint(s.title, ws) + (ws && has(s.author, ws[0] || '\0') ? ', ' + paint(s.author, ws) : '') + (place(n) ? ', ' + place(n) : ''));
+  else if (n.kind === 'thought') bits.push('My thought');
+  const loc = inSource && (place(n) || '–');
+  return `<div class="note" data-p="${pos(n)}"><a href="#note-${n.id}">${loc ? `<span class="loc">${loc}</span>` : ''}<span>${n.title ? `<b>${paint(n.title, ws)}</b>` : ''}${!t ? '' : full ? `<div class="rich">${rich(n.text, ws)}</div>` : `<p>${paint(cut(t, ws), ws)}</p>`}${badge(n)}<small>${bits.join('<br>')}</small></span></a>${starBtn(n)}</div>`;
+};
+const bar = (title, right = '', cls = '') => `<div class="bar ${cls}"><button class="ib" data-do="back" aria-label="Back">${BACK}</button><h1 tabindex="-1">${esc(title)}</h1>${right}</div>`;
+const empty = (t, p, btn = '') => `<div class="empty"><b>${t}</b><p>${p}</p>${btn}</div>`;
+const GROUPS = [['books', 'Books', 'book'], ['videos', 'Videos and posts', 'video'], ['notebooks', 'Notebooks', 'notebook']];
+const ofType = t => db.sources.filter(s => s.type === t);
+
+// One note per local day; starred notes first, any note with text if nothing is starred.
+const noteOfDay = () => {
+  const t = db.notes.filter(n => n.text), l = t.some(n => n.star) ? t.filter(n => n.star) : t, d = new Date();
+  return l[Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) % l.length];
+};
+const dayCard = () => {
+  const n = noteOfDay(); if (!n) return '';
+  return `<a class="day" href="#note-${n.id}"><b>Note of the day</b><q>${esc(plain(n.text))}</q><small>${esc([src(n.sourceId).title, place(n)].filter(Boolean).join(', '))}</small></a>`;
+};
+
+/* ---------- Screens ---------- */
+let q = '', filter = 'all', drafts = {}, focusText = false;
+const view = {
+  '': () => ['', `<header class="top"><h1 tabindex="-1">LOCIARY</h1><a class="find" href="#search" data-do="search">${FIND}Search all notes</a></header>` + dayCard() +
+    (db.sources.length ? GROUPS.map(([k, t, type]) => { const l = ofType(type); return l.length ? `<div class="row"><h2>${t}</h2><a href="#list-${k}" aria-label="${t}, show all">All (${l.length})</a></div><div class="shelf">${l.map(s => `<a href="${href(s)}" style="width:${{book: 100, video: 208, notebook: 124}[type]}px">${cover(s)}<span class="cap">${type === 'video' ? esc(s.author) : pl(notesOf(s).length)}</span></a>`).join('')}</div>` : ''; }).join('')
+      : empty('Your shelf is empty', 'Add your first note and its book, video or notebook will appear here.', '<a class="b p" href="#new">Add a note</a>')) +
+    `<div class="foot"><p>This is a demo with made-up notes. ${canStore ? 'Changes stay in this browser only.' : 'Changes disappear when you close the page.'}</p><button data-do="reset">Restore examples</button><button data-do="wipe">Empty the shelf</button></div>`],
+
+  search: () => [`<div class="bar"><button class="ib" data-do="back" aria-label="Back">${BACK}</button><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Word, book, author…" aria-label="Search all notes" value="${esc(q)}"><button class="ib" data-do="clear" aria-label="Clear search">${X}</button></div><div class="chips" id="chips">${[['all', 'All'], ['book', 'Books'], ['video', 'Videos'], ['notebook', 'Notebooks']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${filter === k}">${t}</button>`).join('')}</div>`, results()],
+
+  list: k => { const g = GROUPS.find(g => g[0] === k); return g && [bar(g[1]), ofType(g[2]).map(s => srcRow(s)).join('') || empty('Nothing here yet', 'A source is added together with its first note.')]; },
+  source: id => shelfItem(src(+id)),
+
+  note: id => {
+    const n = db.notes.find(n => n.id === +id); if (!n) return;
+    const s = src(n.sourceId), u = openAt(s.url, n.sec);
+    return [bar('Note', `${starBtn(n)}<a class="tb" href="#edit-${n.id}">Edit</a>`),
+      `<article class="read"><span class="kind">${n.kind === 'quote' ? 'Quote' : 'My thought'}</span>${n.title ? `<h1>${esc(n.title)}</h1>` : ''}${n.text ? `<blockquote class="rich">${n.kind === 'quote' && !n.text.includes('\n') ? rich(n.text).replace('<div>', '<div>“').replace(/<\/div>$/, '”</div>') : rich(n.text)}</blockquote>` : `${badge(n)}<p style="margin:8px 0 14px">${s.type === 'notebook' ? `The full note is on paper: ${esc(s.title)}, page ${n.page}.` : 'Only the place is saved, without text.'}</p><a class="b p" href="#edit-${n.id}" data-do="type">Type it up</a>`}</article>` +
+      `<section class="where"><h2>Where it’s from</h2><a class="src" href="${href(s)}"><span class="mini">${cover(s)}</span><span><b>${esc(s.title)}</b>${s.author ? `<small>${esc(s.author)}</small>` : ''}<span class="big">${s.type === 'video' ? (n.sec != null ? 'At ' + clock(n.sec) : 'No time saved') : n.page ? 'Page ' + n.page : 'No page saved'}</span>${chapterOf(n) ? `<small>${esc(chapterOf(n).name)}</small>` : ''}</span></a>${u ? `<a class="b" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${isYT(link(s.url)) && n.sec != null ? 'Open video at ' + clock(n.sec) : 'Open link'}</a>` : ''}</section>` +
+      `<div class="acts">${n.text ? `<button class="b" data-do="copy" data-id="${n.id}">Copy text and source</button>` : ''}<button class="b d" data-do="del" data-id="${n.id}">Delete note</button></div>`];
+  },
+  export: id => {
+    const s = src(+id); if (!s) return;
+    const all = notesOf(s).sort(byPos);
+    return [bar('Export'), `<div class="send"><button class="b p" data-do="copydoc">Copy document</button><p class="hint">Paste it into Word, Google Docs or an email. The finished app will also save it as a PDF.</p></div>
+      <article class="doc" id="doc"><h1>${esc(s.title)}</h1>${s.author ? `<p>${esc(s.author)}</p>` : ''}<p>${count(s)}</p>${groupsOf(s, all, all).list.map(g => (g.t ? `<h2>${esc(g.t)}</h2>` : '') + g.l.map(n => `<section><p>${[place(n), n.kind === 'thought' ? 'My thought' : '', n.star ? 'Starred' : ''].filter(Boolean).join(', ')}</p>${n.title ? `<h3>${esc(n.title)}</h3>` : ''}<div class="rich">${n.text ? rich(n.text) : badge(n)}</div></section>`).join('')).join('')}</article>`];
+  },
+  new: () => form(),
+  edit: id => { const n = db.notes.find(n => n.id === +id); return n && form(n); }
+};
+let inQ = '', reading = false, onlyStar = false;
+const pos = n => n.page ?? n.sec ?? Infinity;
+const byPos = (a, b) => pos(a) - pos(b) || a.id - b.id;
+// Splits notes by chapter when the book has any, otherwise by page range once there are many.
+const groupsOf = (s, l, all) => {
+  const max = Math.max(0, ...all.map(pos).filter(isFinite));
+  const step = [10, 25, 50, 100, 250, 500].find(x => max / x <= 7) || Math.ceil(max / 7), segs = Math.ceil(max / step);
+  const mapped = s.type !== 'video' && all.length > 12 && segs > 1;
+  const first = c => Math.min(...all.filter(n => n.chapter === c.id).map(pos));
+  const used = (s.chapters || []).filter(c => all.some(n => n.chapter === c.id)).sort((a, b) => first(a) - first(b));
+  const list = used.length ? [...used.map(c => ({t: c.name, l: l.filter(n => n.chapter === c.id)})), {t: 'No chapter', l: l.filter(n => !used.some(c => c.id === n.chapter))}]
+    : mapped ? [...Array.from({length: segs}, (_, i) => ({t: `Pages ${i * step + 1}–${(i + 1) * step}`, l: l.filter(n => Math.ceil(pos(n) / step) === i + 1)})), {t: 'No page', l: l.filter(n => !isFinite(pos(n)))}]
+    : [{t: '', l}];
+  return {step, segs, mapped, list: list.filter(g => g.l.length)};
+};
+const shelfItem = s => {
+  if (!s) return;
+  const n = notesOf(s).length;
+  return [bar(TYPES[s.type], s.type !== 'video' && n ? `<a class="tb" href="#export-${s.id}">Export</a>` : '', 'ink'),
+    `<div class="hero ink">${cover(s)}<div><h1>${esc(s.title)}</h1><p>${s.author ? esc(s.author) + '<br>' : ''}<span id="cnt">${count(s)}</span></p></div></div>` +
+    (n > 6 ? `<div class="tools" id="tools"><div><input id="inq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search here" aria-label="Search in: ${esc(s.title)}" value="${esc(inQ)}"><button class="st" data-do="onlystar" aria-pressed="${onlyStar}" aria-label="Starred only">${STAR}</button><div class="tgl">${[['', 'Skim'], ['1', 'Read']].map(([k, t]) => `<button data-read="${k}" aria-pressed="${reading === !!k}">${t}</button>`).join('')}</div></div><div id="map"></div></div>` : '') +
+    (n ? '<div id="list"></div>' : empty('No notes', 'Add the first one with the button in the corner, or take this off the shelf.', `<button class="b d" data-do="drop" data-id="${s.id}">Remove from shelf</button>`))];
+};
+// Fills the list and the page map; also runs on every change of the search inside a book.
+const fill = () => {
+  if (!$('list')) return;
+  const s = src(+cur.split('-')[1]), all = notesOf(s);
+  const ws = $('inq') ? words(inQ) : [], full = reading && all.length > 6, stars = onlyStar && $('inq');
+  const l = all.filter(n => (!stars || n.star) && ws.every(w => has(n.title + ' ' + plain(n.text), w))).sort(byPos);
+  const {step, segs, mapped, list} = groupsOf(s, l, all);
+  $('list').innerHTML = list.map(g => {
+    const p = g.l.map(pos).filter(isFinite), span = p.length && s.chapters && g.t ? `p. ${p[0]}${p.at(-1) > p[0] ? '–' + p.at(-1) : ''}, ` : '';
+    return (g.t ? `<h2 class="grp">${esc(g.t)}<small>${span}${pl(g.l.length)}</small></h2>` : '') + g.l.map(n => noteRow(n, ws, full, true)).join('');
+  }).join('') || (stars && !ws.length ? empty('No starred notes here', 'Tap the star next to a note to keep it within reach.') : empty('Not found here', 'Try a shorter word, or search all notes from the shelf.'));
+  if ($('map')) {
+    $('map').dataset.step = step;
+    $('map').innerHTML = mapped ? `<div class="map">${Array.from({length: segs}, (_, i) => {
+      const from = i * step + 1, x = l.filter(n => Math.ceil(pos(n) / step) === i + 1);
+      return `<button data-g="${i + 1}" aria-label="Pages ${from} to ${from + step - 1}, ${pl(x.length)}"${x.length ? '' : ' disabled'}><span>${x.map(n => `<i${n.star ? ' class="s"' : ''} style="left:${(pos(n) - from) / step * 100}%"></i>`).join('')}</span>${from}</button>`;
+    }).join('')}</div>` : '';
+    main.style.setProperty('--th', $('tools').offsetHeight + 'px');
+  }
+  spot();
+};
+// Marks the part of the book being read on the map.
+const segOf = e => Math.ceil(e.dataset.p / $('map').dataset.step);
+const spot = () => {
+  if (!$('map')?.firstChild) return;
+  const y = $('tools').getBoundingClientRect().bottom + 64; let now = 0;
+  for (const e of main.querySelectorAll('.note')) if (!now || e.getBoundingClientRect().top <= y) now = segOf(e);
+  for (const b of $('map').querySelectorAll('button')) b.setAttribute('aria-current', +b.dataset.g === now);
+};
+const jump = g => { const e = [...main.querySelectorAll('.note')].find(e => segOf(e) === g), h = e.previousElementSibling; (h?.matches('.grp') ? h : e).scrollIntoView(); };
+const results = () => {
+  const {ws, notes, sources} = search(q, filter);
+  const none = !notes.length && !sources.length;
+  return (sources.length ? `<h2 class="sub">On your shelf</h2>${sources.map(s => srcRow(s, ws)).join('')}` : '') +
+    (notes.length ? `<h2 class="sub">${ws.length ? pl(notes.length) : 'Recently added'}</h2>${(ws.length ? notes : notes.slice(0, 8)).map(n => noteRow(n, ws)).join('')}` : '') +
+    (none ? empty(ws.length ? 'No matching notes' : 'No notes yet', ws.length ? (filter === 'all' ? 'Try a shorter word, a title or an author.' : 'You searched one group only. Try “All”.') : 'Once you add one, you will find it here.') : '') +
+    `<div class="later"><b>Search by meaning comes in phase two</b>Then “that thing about why we avoid work” will find the note even if you can’t recall a single word of it.</div>`;
+};
+
+/* ---------- Writing ---------- */
+const field = (id, label, v, attrs = '', hint = '') => `<div class="f"><label for="${id}">${label}</label><input id="${id}" value="${esc(v[id])}" autocomplete="off" aria-describedby="${id}-e" ${attrs}>${hint ? `<p class="hint">${hint}</p>` : ''}<p class="err" id="${id}-e" hidden></p></div>`;
+let next = null; // carried over to the next note from the same source
+const form = n => {
+  const from = (trail.at(-2) || '').split('-');
+  const v = drafts[cur] || (n ? {kind: n.kind, title: n.title, text: n.text, source: n.sourceId || '', page: n.page || '', chapter: n.chapter || '', time: n.sec != null ? clock(n.sec) : ''}
+    : next || {kind: 'quote', source: from[0] === 'source' ? from[1] : ''});
+  const opt = (val, t, sel) => `<option value="${val}"${String(sel ?? '') === String(val) ? ' selected' : ''}>${esc(t)}</option>`;
+  const grp = (t, type) => { const l = ofType(type); return l.length ? `<optgroup label="${t}">${l.map(s => opt(s.id, s.title, v.source)).join('')}</optgroup>` : ''; };
+  return [`<div class="bar"><button class="ib" data-do="close" aria-label="Close">${X}</button><h1 tabindex="-1">${n ? 'Edit note' : 'New note'}</h1><button class="tb" type="submit" form="form">Save</button></div>`,
+    `<form id="form" novalidate data-id="${n?.id || ''}">
+    <div class="two"><div class="f"><label for="source">Where it’s from</label><select id="source" aria-describedby="source-e">${opt('', 'Choose…', v.source)}${opt('book', 'New book…', v.source)}${opt('video', 'New video or post…', v.source)}${opt('notebook', 'New notebook…', v.source)}${GROUPS.map(([, t, type]) => grp(t, type)).join('')}</select><p class="err" id="source-e" hidden></p></div>
+      <div id="pageBox">${field('page', 'Page', v, 'inputmode="numeric"')}</div><div id="timeBox">${field('time', 'Time', v, 'inputmode="decimal" placeholder="12:40"')}</div></div>
+    <p class="hint" id="srcHint" style="margin:-10px 0 16px"></p>
+    <div class="new" id="newSrc">${field('sTitle', '<span id="titleL">Title</span>', v)}<input type="hidden" id="sArt" value="${esc(v.sArt)}"><div class="sug" id="sug"></div><div id="authorBox">${field('sAuthor', '<span id="authorL">Author</span>', v)}</div><div id="urlBox">${field('sUrl', 'Link (optional)', v, 'type="url" inputmode="url"', 'If the link includes a time, it is filled in for you.')}</div><div id="colorBox"><fieldset><legend>Cover color</legend><div class="sw">${Object.entries(COLORS).map(([k, c]) => `<label><input type="radio" name="color" id="c-${fold(k).out}" value="${k}" aria-label="${k}"${(v.color || 'blue') === k ? ' checked' : ''}><span style="background:${c}"></span></label>`).join('')}</div></fieldset></div></div>
+    <div id="chBox"><div class="f"><label for="chapter">Chapter (optional)</label><select id="chapter" data-v="${esc(v.chapter)}"></select></div><div class="new" id="newCh">${field('chName', 'Chapter name', v, '', 'For example “3. Attention in motion”.')}</div></div>
+    <fieldset><legend>What is this</legend><div class="seg">${[['quote', 'Quote'], ['thought', 'My thought']].map(([k, t]) => `<label><input type="radio" name="kind" id="k-${k}" value="${k}"${(v.kind || 'quote') === k ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+    <div class="f write"><label id="textL">Text</label><div class="ed"><div class="fmt" role="toolbar" aria-label="Text style"><button type="button" data-cmd="bold" aria-label="Bold" aria-pressed="false"><b>B</b></button><button type="button" data-cmd="italic" aria-label="Italic" aria-pressed="false"><i style="font-family:Literata,Georgia,serif">I</i></button><button type="button" data-cmd="insertUnorderedList" aria-label="List" aria-pressed="false">${icon('M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01')}</button><button type="button" class="full" data-do="full">Full screen</button></div><div id="text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="textL">${v.text ? rich(v.text) : ''}</div></div><p class="hint">You can leave this empty and type it up later.</p></div>
+    ${field('title', 'What it’s about (optional with text)', v, '', 'Short, the way you would look for it later.')}
+    ${n ? '' : '<button class="b p" type="submit" name="next">Save and add next</button>'}</form>`];
+};
+const val = id => id === 'text' ? toMd($('text')) : $(id).value.trim();
+const typeOf = s => s in TYPES ? s : src(+s)?.type;
+const sync = () => {
+  const s = val('source'), type = typeOf(s);
+  $('newSrc').hidden = !(s in TYPES); $('urlBox').hidden = s !== 'video';
+  $('authorBox').hidden = s === 'notebook'; $('colorBox').hidden = s !== 'notebook';
+  $('titleL').textContent = s === 'notebook' ? 'Notebook name' : 'Title';
+  $('authorL').textContent = s === 'video' ? 'Channel or person' : 'Author';
+  $('pageBox').hidden = !type || type === 'video'; $('timeBox').hidden = type !== 'video';
+  $('chBox').hidden = type !== 'book';
+  const ch = $('chapter');
+  if (ch.dataset.for !== s) { // refill only when the book changes
+    ch.innerHTML = `<option value="">No chapter</option><option value="new">New chapter…</option>${(src(+s)?.chapters || []).map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}`;
+    ch.value = ch.dataset.for === undefined ? ch.dataset.v : ''; ch.dataset.for = s;
+  }
+  $('newCh').hidden = ch.value !== 'new';
+  suggest(s);
+  const lastP = Math.max(0, ...db.notes.filter(n => n.sourceId === +s).map(n => n.page || 0));
+  $('srcHint').textContent = type === 'video' ? 'You can also paste a YouTube link that includes a time.' : next?.last ? `Your last note was from page ${next.last}.` : type === 'notebook' ? 'No page numbers? Write one in the corner as you go.' + (lastP ? ` The last one saved is ${lastP}.` : '') : lastP ? `The furthest page so far is ${lastP}.` : '';
+  $('srcHint').hidden = !$('srcHint').textContent;
+};
+// Looks a title up in the catalogue; the finished app asks a public book database instead.
+const suggest = s => {
+  const t = val('sTitle'), art = val('sArt'), ws = words(t);
+  $('sug').hidden = s !== 'book'; if (s !== 'book') return;
+  const l = art ? [CATALOG[art]] : t.length > 1 ? CATALOG.filter(c => ws.every(w => has(c.title + ' ' + c.author, w))).slice(0, 4) : [];
+  const own = c => db.sources.find(x => x.type === 'book' && x.title === c.title);
+  $('sug').innerHTML = l.map(c => `<button type="button" data-pick="${c.art}"><span class="mini">${cover(c)}</span><span><b>${esc(c.title)}</b><small>${esc(c.author)}${art ? ', cover added' : own(c) ? ', on your shelf' : ''}</small></span></button>`).join('')
+    || `<p class="hint">${t.length > 1 ? 'Not in the catalogue. Fill it in yourself and we draw a cover.' : 'Start typing and pick your book. This demo knows a few made-up titles: try “rest” or “garden”.'}</p>`;
+};
+const pick = i => {
+  const c = CATALOG[i], own = db.sources.find(x => x.type === 'book' && x.title === c.title);
+  if (own) $('source').value = own.id; else { $('sTitle').value = c.title; $('sAuthor').value = c.author; $('sArt').value = i; }
+  sync(); keep(); $('page').focus();
+};
+const toggleStar = id => {
+  const n = db.notes.find(n => n.id === id); n.star = !n.star; store();
+  for (const b of document.querySelectorAll(`[data-star="${id}"]`)) b.setAttribute('aria-pressed', n.star);
+  if ($('cnt')) { $('cnt').textContent = count(src(+cur.split('-')[1])); if ($('map')) fill(); }
+};
+const keep = () => {
+  const v = {kind: document.querySelector('[name=kind]:checked').value, color: document.querySelector('[name=color]:checked').value};
+  for (const e of $('form').querySelectorAll('input:not([type=radio]),select')) v[e.id] = e.value;
+  v.text = val('text');
+  drafts[cur] = v;
+};
+const save = (f, more) => {
+  const bad = {}, s = val('source'), type = typeOf(s);
+  const num = (id, must) => { const x = val(id); if (!x && !must) return; if (/^[1-9]\d{0,4}$/.test(x)) return +x; bad[id] = x ? 'Enter a page number, like 84.' : 'Enter the page, so you can find it later.'; };
+  if (!val('title') && !val('text')) bad.title = 'Add some text, or at least what the note is about.';
+  if (!s) bad.source = 'Choose a book, video or notebook, so the note has a place.';
+  if (s in TYPES && !val('sTitle')) bad.sTitle = s === 'notebook' ? 'Enter a notebook name.' : 'Enter a title.';
+  if (s === 'video' && val('sUrl') && !link(val('sUrl'))) bad.sUrl = 'The link should start with https://';
+  if (type === 'book' && val('chapter') === 'new' && !val('chName')) bad.chName = 'Enter a chapter name.';
+  const page = type && type !== 'video' ? num('page', type === 'notebook') : undefined;
+  let sec; if (type === 'video' && val('time')) { sec = parseTime(val('time')); if (sec === null) bad.time = 'Enter it as 12:40, or paste a link that includes a time.'; }
+  for (const e of f.querySelectorAll('.err')) { const id = e.id.slice(0, -2); e.hidden = !bad[id]; e.textContent = bad[id] || ''; $(id).setAttribute('aria-invalid', !!bad[id]); }
+  const first = f.querySelector('[aria-invalid=true]');
+  if (first) { full(false); first.focus(); first.scrollIntoView({block: 'center'}); return; }
+
+  let sourceId = +s;
+  if (s in TYPES) db.sources.push({id: sourceId = nextId(db.sources), type: s, title: val('sTitle'), author: s === 'notebook' ? '' : val('sAuthor'), ...(s === 'notebook' && {color: document.querySelector('[name=color]:checked').value}), ...(s === 'video' && val('sUrl') && {url: val('sUrl')}), ...(s === 'book' && val('sArt') && {art: +val('sArt')})});
+  let chapter = type === 'book' ? +val('chapter') || undefined : undefined;
+  if (type === 'book' && val('chapter') === 'new') { const c = src(sourceId).chapters ||= []; c.push({id: chapter = nextId(c), name: val('chName')}); }
+  const old = +f.dataset.id, n = {id: old || nextId(db.notes), kind: document.querySelector('[name=kind]:checked').value, title: val('title'), text: val('text'), sourceId, page, sec, chapter, star: !!db.notes.find(x => x.id === old)?.star};
+  if (old) db.notes[db.notes.findIndex(x => x.id === old)] = n; else db.notes.push(n);
+  store(); delete drafts[cur];
+  if (more) {
+    next = {kind: n.kind, source: sourceId, chapter: chapter || '', last: page};
+    render(); main.scrollTop = 0; $(type === 'video' ? 'text' : 'page').focus();
+    return toast('Saved. Add the next one');
+  }
+  old ? back() : go('note-' + n.id, true);
+  toast('Saved');
+};
+
+const full = on => { $('form').classList.toggle('full', on); const b = document.querySelector('.fmt .full'); b.textContent = on ? 'Exit' : 'Full screen'; main.scrollTop = 0; };
+// shortcut: execCommand is deprecated but works in every browser; the real app uses an editor such as Tiptap
+const press = () => { for (const b of document.querySelectorAll('[data-cmd]')) b.setAttribute('aria-pressed', document.activeElement?.id === 'text' && document.queryCommandState(b.dataset.cmd)); };
+document.addEventListener('selectionchange', press);
+document.addEventListener('mousedown', e => { if (e.target.closest('.fmt')) e.preventDefault(); });
+document.addEventListener('paste', e => { if (e.target.closest?.('#text')) { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); } });
+
+/* ---------- Navigation ---------- */
+let cur = null, trail = [], scrolls = {};
+const render = () => {
+  const [k, ...r] = cur.split('-'), out = (Object.hasOwn(view, k) && view[k](r.join('-'))) || [bar('Not found'), empty('This no longer exists', 'It may have been deleted.', '<a class="b p" href="#">Back to shelf</a>')];
+  $('bar').innerHTML = out[0]; main.innerHTML = out[1];
+  $('fab').hidden = ['new', 'edit', 'export'].includes(k);
+  if ($('form')) sync();
+  fill();
+};
+const route = () => {
+  const r = location.hash.slice(1); if (r === cur) return;
+  if (cur !== null) scrolls[cur] = main.scrollTop;
+  const isBack = trail.at(-2) === r;
+  isBack ? trail.pop() : trail.push(r);
+  if (!isBack && r.startsWith('source-')) { inQ = ''; onlyStar = false; }
+  if (r !== 'new') next = null;
+  const boot = cur === null; cur = r; render();
+  main.scrollTop = isBack ? scrolls[r] || 0 : 0;
+  if (boot) return;
+  if (r === 'search' && !isBack) $('q').focus();
+  else if (focusText && $('text')) $('text').focus();
+  else document.querySelector('.app h1')?.focus({preventScroll: true});
+  focusText = false;
+  if (drafts[r] && $('form')) toast('Your unfinished note is back');
+};
+const go = (r, replace) => { if (replace) { trail.pop(); history.replaceState(null, '', '#' + r); } else location.hash = r; route(); };
+const back = () => trail.length > 1 ? history.back() : go('');
+addEventListener('hashchange', route);
+main.addEventListener('scroll', spot, {passive: true});
+
+let tt; const toast = t => { $('toast').textContent = t; clearTimeout(tt); tt = setTimeout(() => $('toast').textContent = '', 2600); };
+const ask = (t, p, yes, no, fn) => { $('askT').textContent = t; $('askP').textContent = p; $('askY').textContent = yes; $('askN').textContent = no; $('askY').onclick = () => { $('ask').close(); fn(); }; $('askN').onclick = () => $('ask').close(); $('ask').showModal(); };
+
+const acts = {
+  back, close: () => drafts[cur] ? ask('Discard changes?', 'What you typed will not be saved.', 'Discard', 'Keep writing', () => { delete drafts[cur]; back(); }) : back(),
+  full: () => { full(!$('form').classList.contains('full')); $('text').focus(); },
+  search: () => { q = ''; filter = 'all'; go('search'); },
+  clear: () => { q = $('q').value = ''; main.innerHTML = results(); $('q').focus(); },
+  type: e => { focusText = true; go(e.getAttribute('href').slice(1)); },
+  del: e => ask('Delete this note?', 'It is removed from the app only. This can’t be undone.', 'Delete', 'Keep', () => { db.notes = db.notes.filter(n => n.id !== +e.dataset.id); store(); back(); toast('Note deleted'); }),
+  drop: e => { db.sources = db.sources.filter(s => s.id !== +e.dataset.id); store(); go('', true); toast('Removed from shelf'); },
+  onlystar: e => { onlyStar = !onlyStar; e.setAttribute('aria-pressed', onlyStar); fill(); },
+  copydoc: async () => {
+    const d = $('doc'), as = (t, x) => new Blob([x], {type: t});
+    try { await navigator.clipboard.write([new ClipboardItem({'text/html': as('text/html', d.innerHTML), 'text/plain': as('text/plain', d.innerText)})]); toast('Document copied'); }
+    catch { try { await navigator.clipboard.writeText(d.innerText); toast('Copied as plain text'); } catch { toast('Copying failed. Select the text by hand.'); } }
+  },
+  copy: async e => { const n = db.notes.find(n => n.id === +e.dataset.id), s = src(n.sourceId); try { await navigator.clipboard.writeText(plain(n.text, '\n') + `\n${[s.title, s.author, place(n)].filter(Boolean).join(', ')}`); toast('Copied'); } catch { toast('Copying failed. Select the text by hand.'); } },
+  reset: () => ask('Restore examples?', 'Everything you added or changed is replaced by the original examples.', 'Restore', 'Cancel', () => { db = clone(SAMPLE); drafts = {}; store(); render(); main.scrollTop = 0; }),
+  wipe: () => ask('Empty the shelf?', 'This deletes every note in the demo. You can restore the examples later.', 'Empty', 'Cancel', () => { db = {sources: [], notes: []}; drafts = {}; store(); render(); main.scrollTop = 0; })
+};
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-do]'), f = e.target.closest('[data-f]'), a = e.target.closest('a[href^="#"]');
+  const c = e.target.closest('[data-cmd]'), g = e.target.closest('[data-g]'), rd = e.target.closest('[data-read]'), sb = e.target.closest('[data-star]'), pk = e.target.closest('[data-pick]');
+  if (c) { $('text').focus(); document.execCommand(c.dataset.cmd); press(); }
+  else if (sb) toggleStar(+sb.dataset.star);
+  else if (pk) pick(+pk.dataset.pick);
+  else if (g) jump(+g.dataset.g);
+  else if (rd) { reading = !!rd.dataset.read; for (const b of rd.parentNode.children) b.setAttribute('aria-pressed', b === rd); fill(); }
+  else if (d) { e.preventDefault(); acts[d.dataset.do](d); }
+  else if (f) { filter = f.dataset.f; for (const b of $('chips').children) b.setAttribute('aria-pressed', b === f); main.innerHTML = results(); main.scrollTop = 0; }
+  else if (a) { e.preventDefault(); go(a.getAttribute('href').slice(1)); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { q = e.target.value; main.innerHTML = results(); main.scrollTop = 0; return; }
+  if (e.target.id === 'inq') { inQ = e.target.value; fill(); if (main.scrollTop > $('list').offsetTop - $('tools').offsetHeight) main.scrollTop = $('list').offsetTop - $('tools').offsetHeight; return; }
+  if (!e.target.closest('#form')) return;
+  if (e.target.id === 'sTitle') $('sArt').value = '';
+  if (e.target.id === 'sUrl') { const t = parseTime(e.target.value); if (link(e.target.value) && t !== null) $('time').value = clock(t); }
+  sync(); keep();
+});
+document.addEventListener('submit', e => { e.preventDefault(); save(e.target, e.submitter?.name === 'next'); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && /^(q|inq)$/.test(e.target.id)) e.target.blur(); });
+
+/* ---------- Self-check ---------- */
+const finds = (a, b) => words(a).every(w => has(b, w));
+console.assert(finds('habits', 'A small habit') && finds('memory', 'old memories') && finds('walks', 'Walking home') && finds('cafe', 'the Café') && finds('djak', 'dobar đak') && finds('navika', 'Male navike') && finds('adjust', 'Adjusting') && !finds('bicycle', 'A small habit') && !finds('art', 'the start'), 'search');
+console.assert(paint('The <Café> opens', words('cafe')) === 'The &#60;<mark>Café</mark>&#62; opens' && paint('dobar đak pita', words('djak')) === 'dobar <mark>đak</mark> pita', 'underline');
+console.assert(parseTime('12:40') === 760 && parseTime('12,40') === 760 && parseTime('12') === 720 && parseTime('1:02:03') === 3723 && parseTime('12:75') === null && parseTime('https://youtu.be/x?t=1m5s') === 65 && parseTime('https://youtu.be/x') === null, 'time');
+
+const trip = md => { const d = document.createElement('div'); d.innerHTML = rich(md); return toMd(d); };
+for (const md of ['Plain', 'a **b** *c* ***d*** e', 'Intro\n\n- one\n- **two**\n\nEnd', '2 \\* 3 <b>', ...BIG_NOTES.map(n => n.text)]) console.assert(trip(md) === md, 'style', md, trip(md));
+console.assert(plain('**Under**lined\n- x') === 'Underlined • x' && !rich('<img onerror=1>').includes('<img'), 'text');
+
+const hot = window.claude?.hot, start = d => { drafts = d?.drafts || {}; route(); };
+hot?.snapshot?.(() => ({drafts}));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>

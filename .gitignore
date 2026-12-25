@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+
+# Personal data: Bookopedia exports and real notes
+/import/
+*.bookopedia*

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Blocks a commit that contains keys, passwords or personal data.
+command -v gitleaks >/dev/null || { echo "Commit stopped: gitleaks is missing. Run: brew install gitleaks" >&2; exit 1; }
+cd "$(git rev-parse --show-toplevel)" || exit 1
+gitleaks git --staged --no-banner --redact --verbose --ignore-gitleaks-allow . || {
+  echo "Commit stopped: sensitive data found (see above). Move it to .env.local." >&2; exit 1; }

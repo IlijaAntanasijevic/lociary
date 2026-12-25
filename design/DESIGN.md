@@ -1,0 +1,43 @@
+# LOCIARY: agreed design
+
+Name: LOCIARY (loci + library). Check the trademark and domain before launch. The whole interface is in English.
+
+## Scope
+- One user first; the database separates data by user from the start, registration is closed.
+- Notes in any language. Search matches the start of words everywhere; word forms are added language by language.
+- Web app for the phone; app stores later.
+
+## Sources
+- A source is a book, a video or post, or a paper notebook. All three are equal, and every note belongs to exactly one.
+- Books and notebooks place a note by page, videos by time.
+- A notebook has a name and a cover color. Its page is required, because that is how the note is found on paper.
+- A notebook note can hold just what it is about, marked "Only on paper", and be typed up later.
+
+## First version
+- Home: search, note of the day, then the shelf (Books, Videos and posts, Notebooks).
+- Note of the day: one per day, picked from starred notes first, otherwise from all notes with text.
+- Books: added by title search, with real covers; a cover is drawn when none exists. A book already on the shelf is not added twice.
+- Writing: typing only. Bold, italic, list, full screen, "Save and add next" (keeps the source and chapter).
+- A star on every note, a count and filter inside a source, a thicker line on the page map.
+- Chapters in books: created while writing, never required. Without chapters, notes are grouped by page. Search also finds chapter names.
+- Export: a whole book or notebook as a document (copy now, PDF in the real app); copy a note with its source.
+- One-time import from Bookopedia.
+
+## Look: direction A, Pencil
+- Ink blue squared-paper header (home, book, video, notebook); reading and writing on plain white or dark.
+- Red pencil: underlined name, found words, lines on the page map, star.
+- Type: Figtree for the interface, Literata for note text.
+- Light and dark follow the phone.
+- Live prototype: [prototype.html](prototype.html). The three directions compared: [directions.html](directions.html).
+
+## Not drawn yet
+- Sign-in (built in the app, not in the prototype) and settings.
+- Editing a book, video, notebook or chapter (title, order, deletion).
+- Import from Bookopedia.
+
+## Open
+- Full backup in one file: suggested, not chosen.
+- Book data: start with Open Library, check how well it covers Serbian editions.
+
+## Later
+Search by meaning, topics, photographing pages, a quote as an image, app stores, public registration.

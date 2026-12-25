@@ -1,0 +1,33 @@
+title = "LOCIARY"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret key"
+regex = '''sb_secret_[A-Za-z0-9_-]{16,}'''
+keywords = ["sb_secret_"]
+
+[[rules]]
+id = "supabase-access-token"
+description = "Supabase personal access token"
+regex = '''sbp_[a-f0-9]{40}'''
+keywords = ["sbp_"]
+
+[[rules]]
+id = "database-url-with-password"
+description = "Database address that contains a password"
+regex = '''postgres(?:ql)?://[^:\s/@]+:([^@\s]{4,})@'''
+keywords = ["postgres"]
+
+[[rules]]
+id = "personal-email"
+description = "Personal email address"
+regex = '''(?i)[a-z0-9._%+-]+@(?:gmail|googlemail|outlook|hotmail|live|yahoo|icloud|proton|protonmail)\.(?:com|me)\b'''
+keywords = ["@"]
+
+[[rules]]
+id = "sensitive-file"
+description = "File that must never be committed (env, key, certificate, export)"
+path = '''(?i)(?:^|/)(?:\.env(?:\.(?:local|production|development|staging|test))*|id_(?:rsa|ed25519|ecdsa)|[^/]+\.(?:pem|key|p12|pfx|p8|keystore|jks|bookopedia[^/]*))$'''
