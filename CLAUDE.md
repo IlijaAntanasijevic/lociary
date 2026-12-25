@@ -85,5 +85,5 @@ The local test account is in `supabase/seed.sql`. The address and public key of 
 
 - Mark an item in `ROADMAP.md` when it is done.
 - Before a commit, `npm test` and `npm run build` must pass, plus `npm run db:test` for a database change.
-- Commit and push only when the owner asks.
+- When a phase is finished and the checks pass, commit and push it. Then stop: the next phase starts only after the owner approves it. Otherwise commit and push only when the owner asks.
 - If a task is outside the current phase or changes what `design/DESIGN.md` says, ask first.

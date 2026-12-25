@@ -2,7 +2,7 @@
 
 This file tracks what is done and what comes next. Work goes in order, one phase at a time. A phase is finished only when everything under "Done when" is true.
 
-**Now:** phase 1
+**Now:** phase 1 finished, phase 2 waits for the owner's approval
 
 Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can do.
 
@@ -23,8 +23,8 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 - [x] Everyone sees only their own data (RLS), with tests
 - [x] Sign-in, no open registration
 - [x] Shelf that reads real data
-- [ ] (owner) Create the Supabase project and your own account in it
-- [ ] Connect the app to that project and check access there
+- [x] (owner) Create the Supabase project and your own account in it
+- [x] Connect the app to that project and check access there
 
 **Done when:** you sign in and see your own empty shelf, and tests confirm that another account cannot see your data.
 
