@@ -22,9 +22,10 @@ Name: LOCIARY (loci + library). Check the trademark and domain before launch. Th
 - A star on every note, a count and filter inside a source, a thicker line on the page map.
 - Chapters in books: created while writing, never required. Without chapters, notes are grouped by page. Search also finds chapter names.
 - Editing a book, video or notebook: title, author, link or color, cover, chapter names. Chapters follow the pages of their notes, so their order is not set by hand. Deleting a chapter keeps its notes; deleting a source deletes them, and the question says how many. Two copies of the same source can be joined.
-- Settings: the signed-in account, sign-out and where covers come from.
-- Export: a whole book or notebook as a document (copy, or PDF through the browser's print); copy a note with its source.
-- One-time import from Bookopedia.
+- Settings: the signed-in account, sign-out, backup and where covers come from.
+- Export: a whole book or notebook as a document (copy, or PDF through the browser's print).
+- One-time import from Bookopedia: its notes become texts, its quotes stay quotes.
+- Backup: everything in one file, from settings.
 
 ## Look: direction A, Pencil
 - Ink blue squared-paper header (home, book, video, notebook); reading and writing on plain white or dark.
@@ -35,10 +36,8 @@ Name: LOCIARY (loci + library). Check the trademark and domain before launch. Th
 
 ## Not drawn yet
 - Sign-in, settings and editing a source: built in the app, not in the prototype.
-- Import from Bookopedia.
 
 ## Open
-- Full backup in one file: suggested, not chosen.
 - Book data comes from Open Library. It knows Serbian titles, but often has no cover for them.
 
 ## Later

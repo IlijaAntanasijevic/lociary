@@ -31,7 +31,6 @@ test('keeps only text, never tags', () => {
   expect(JSON.stringify(rich('<img onerror=1>'))).toContain('"children":["<img onerror=1>"]');
 });
 
-test('plain text for lists and copying', () => {
+test('plain text for lists', () => {
   expect(plain('**Under**lined\n\n- x')).toBe('Underlined • x');
-  expect(plain('a\n\n- x', '\n')).toBe('a\n\n• x');
 });

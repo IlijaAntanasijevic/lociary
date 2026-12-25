@@ -20,6 +20,7 @@ A note may have a title and no text yet. For a notebook that means "Only on pape
 - `design/DESIGN.md`: agreed features and look.
 - `design/prototype.html`: live prototype. The app follows its look and behavior.
 - `src/`: the app.
+- `scripts/`: the one-time import from Bookopedia. Its input and output stay in `import/`, which git ignores.
 - `supabase/migrations/`: the database. `supabase/tests/`: database tests.
 - `.githooks/`: secret protection.
 

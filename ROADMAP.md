@@ -2,7 +2,7 @@
 
 This file tracks what is done and what comes next. Work goes in order, one phase at a time. A phase is finished only when everything under "Done when" is true.
 
-**Now:** phase 4 built, waits for the owner to try it and approve phase 5
+**Now:** phase 5 built, waits for the owner to try it and approve phase 6
 
 Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can do.
 
@@ -66,9 +66,9 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 ## Phase 5: Old notes
 
-- [ ] (owner) Export the data from Bookopedia (CSV or ZIP)
-- [ ] One-time import, comparing the number of notes before and after
-- [ ] Decide on a full backup in one file
+- [x] Get the data from Bookopedia: read from a copy of its database on the owner's Mac, no export needed
+- [x] One-time import ([scripts/bookopedia.mjs](scripts/bookopedia.mjs)), comparing the number of notes before and after
+- [x] Full backup in one file: decided and added to settings
 
 **Done when:** everything from Bookopedia can be found in search.
 
@@ -97,6 +97,5 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 ## Open questions
 
-- Full backup in one file: suggested, not decided.
 - The free Supabase plan pauses a project after a week without use. The paid plan does not.
 - Serbian editions in Open Library: a handful of well-known titles were all found, but most had no cover, so the app draws one. The service is free and sometimes refuses for a minute; a cover can be added later from the edit screen.

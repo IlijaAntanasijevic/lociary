@@ -22,8 +22,8 @@ function runs(l: string): Run[] {
 const lines = (md: string): Line[] =>
   md.split('\n').map((l) => (l.startsWith('- ') ? { li: true, r: runs(l.slice(2)) } : { li: false, r: runs(l) }));
 
-export const plain = (md: string, sep = ' ') =>
-  lines(md).map((l) => (l.li ? '• ' : '') + l.r.map((x) => x.t).join('')).filter((l) => l || sep !== ' ').join(sep);
+export const plain = (md: string) =>
+  lines(md).map((l) => (l.li ? '• ' : '') + l.r.map((x) => x.t).join('')).filter(Boolean).join(' ');
 
 // Builds React elements, never an HTML string, so nothing in a note can run as code.
 export function rich(md: string, paint: (t: string, key: number) => ReactNode = (t) => t): ReactNode[] {

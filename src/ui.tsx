@@ -24,6 +24,7 @@ export type Shared = {
 
 export const Icon = ({ d }: { d: string }) => <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 export const CROSS = 'M6 6l12 12M18 6L6 18';
+export const BIN = 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13';
 export const FIND = 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20';
 export const BackButton = () => <button className="ib" onClick={back} aria-label="Back"><Icon d="M15 5l-7 7 7 7" /></button>;
 

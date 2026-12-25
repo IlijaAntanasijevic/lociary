@@ -3,7 +3,7 @@ import { type Chapter, type Source, chaptersOf, countNotes, deleteChapter, delet
 import { back, leave } from './route';
 import { same } from './search';
 import { Field, SourceFields, type SourceText, checkSource, toSource } from './SourceFields';
-import { CROSS, Icon, Screen, type Shared } from './ui';
+import { BIN, CROSS, Icon, Screen, type Shared } from './ui';
 
 export function SourceForm({ source: s, library, update, toast, ask }: Shared & { source: Source }) {
   const form = useRef<HTMLFormElement>(null);
@@ -118,7 +118,7 @@ export function SourceForm({ source: s, library, update, toast, ask }: Shared & 
               {chapters.map((c, i) => (
                 <div key={c.id}>
                   <Field id={c.id} label={`Chapter ${i + 1} of ${chapters.length}`} value={nameOf(c)} error={bad[c.id]} onText={(name) => { setNames({ ...names, [c.id]: name }); setChanged(true); }} />
-                  <button type="button" className="ib" aria-label={`Delete chapter ${c.name}`} onClick={() => removeChapter(c)}><Icon d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></button>
+                  <button type="button" className="ib del" aria-label={`Delete chapter ${c.name}`} onClick={() => removeChapter(c)}><Icon d={BIN} /></button>
                 </div>
               ))}
               <p className="hint">Chapters follow the pages of their notes. Add a new one while writing a note.</p>

@@ -87,7 +87,7 @@ function Notes({ userId }: { userId: string }) {
     if (screen === 'note' && note && source) return <NoteScreen {...shared} note={note} source={source} />;
     if (screen === 'edit' && note) return <NoteForm {...shared} note={note} />;
     if (screen === 'edit' && source) return <SourceForm {...shared} source={source} />;
-    if (screen === 'settings') return <Settings />;
+    if (screen === 'settings') return <Settings {...shared} />;
     if (screen === 'new') return <NoteForm {...shared} sourceId={source?.id} />;
     return <Gone />;
   }

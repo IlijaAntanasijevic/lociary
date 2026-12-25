@@ -1,22 +1,13 @@
 import { type Note, type Source, deleteNote } from './library';
-import { plain, rich } from './richtext';
+import { rich } from './richtext';
 import { back } from './route';
 import { clock, isYouTube, link, openAt } from './time';
-import { Bar, KINDS, NoText, Screen, type Shared, SourceCover, Star, placeOf } from './ui';
+import { BIN, Bar, Icon, KINDS, NoText, Screen, type Shared, SourceCover, Star } from './ui';
 
 export function NoteScreen({ note: n, source: s, library, update, toast, ask, star }: Shared & { note: Note; source: Source }) {
   const url = openAt(s.url, n.seconds), edit = `#edit-${n.id}`;
   const chapter = library.chapters.find((c) => c.id === n.chapter_id);
   const oneLineQuote = n.kind === 'quote' && !n.body.includes('\n') && !n.body.startsWith('- ');
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(`${plain(n.body, '\n')}\n${[s.title, s.author, placeOf(n)].filter(Boolean).join(', ')}`);
-      toast('Copied');
-    } catch {
-      toast('Copying failed. Select the text by hand.');
-    }
-  }
 
   async function remove() {
     try {
@@ -30,7 +21,15 @@ export function NoteScreen({ note: n, source: s, library, update, toast, ask, st
   }
 
   return (
-    <Screen bar={<Bar title="Note"><Star note={n} onStar={star} /><a className="tb" href={edit}>Edit</a></Bar>}>
+    <Screen
+      bar={
+        <Bar title="Note">
+          <Star note={n} onStar={star} />
+          <button className="ib del" aria-label="Delete note" onClick={() => ask({ title: 'Delete this note?', text: 'It is removed from the app only. This can’t be undone.', yes: 'Delete', no: 'Keep', onYes: remove })}><Icon d={BIN} /></button>
+          <a className="tb" href={edit}>Edit</a>
+        </Bar>
+      }
+    >
       <article className="read">
         <span className="kind">{KINDS.find(([k]) => k === n.kind)![1]}</span>
         {n.title && <h1>{n.title}</h1>}
@@ -59,10 +58,6 @@ export function NoteScreen({ note: n, source: s, library, update, toast, ask, st
           </a>
         )}
       </section>
-      <div className="acts">
-        {n.body && <button className="b" onClick={copy}>Copy text and source</button>}
-        <button className="b d" onClick={() => ask({ title: 'Delete this note?', text: 'It is removed from the app only. This can’t be undone.', yes: 'Delete', no: 'Keep', onYes: remove })}>Delete note</button>
-      </div>
     </Screen>
   );
 }
