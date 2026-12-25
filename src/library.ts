@@ -1,4 +1,4 @@
-import type { Tables } from './database.types';
+import type { Tables, TablesInsert } from './database.types';
 import { supabase } from './supabase';
 
 export type Source = Tables<'sources'>;
@@ -26,5 +26,30 @@ export async function loadLibrary(): Promise<Library> {
   ]);
   return { sources, notes };
 }
+
+// Upsert, so that saving again after a lost answer changes the same row instead of adding another.
+export async function saveSource(source: TablesInsert<'sources'>): Promise<Source> {
+  const { data, error } = await supabase.from('sources').upsert(source).select().single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function saveNote(note: TablesInsert<'notes'>): Promise<Note> {
+  const { data, error } = await supabase.from('notes').upsert(note).select().single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function deleteNote(id: string) {
+  const { error } = await supabase.from('notes').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+// Replaces a row in place, or puts a new one first: lists are ordered newest first.
+export const put = <T extends { id: string }>(list: T[], row: T) =>
+  list.some((x) => x.id === row.id) ? list.map((x) => (x.id === row.id ? row : x)) : [row, ...list];
+
+const position = (n: Note) => n.page ?? n.seconds ?? Infinity;
+export const byPosition = (a: Note, b: Note) => position(a) - position(b) || a.created_at.localeCompare(b.created_at);
 
 export const countNotes = (n: number) => (n === 1 ? '1 note' : `${n} notes`);

@@ -2,7 +2,7 @@
 
 This file tracks what is done and what comes next. Work goes in order, one phase at a time. A phase is finished only when everything under "Done when" is true.
 
-**Now:** phase 1 finished, phase 2 waits for the owner's approval
+**Now:** phase 2 built, waits for the owner to try it and approve phase 3
 
 Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can do.
 
@@ -30,14 +30,14 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 ## Phase 2: Notes
 
-- [ ] New note: pick or add a book, video or notebook, then the page or time
-- [ ] Styled text: bold, italic, list, full screen
-- [ ] "Save and add next"
-- [ ] An unfinished note is never lost
-- [ ] View, edit and delete a note
-- [ ] One source screen for books, videos and notebooks
-- [ ] Search across everything, ignoring accents
-- [ ] Open a video at the saved time
+- [x] New note: pick or add a book, video or notebook, then the page or time
+- [x] Styled text: bold, italic, list, full screen
+- [x] "Save and add next"
+- [x] An unfinished note is never lost
+- [x] View, edit and delete a note
+- [x] One source screen for books, videos and notebooks
+- [x] Search across everything, ignoring accents
+- [x] Open a video at the saved time
 
 **Done when:** you can stop writing in Bookopedia.
 

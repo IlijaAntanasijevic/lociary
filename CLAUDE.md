@@ -42,7 +42,7 @@ npm run db:reset     # wipes the local database and restores sample data
 npm run build        # type check and build
 ```
 
-The local test account is in `supabase/seed.sql`. The address and public key of the local database go into `.env.local`; `npx supabase status` prints them.
+The local test account is in `supabase/seed.sql`. `npm run dev` uses the local database: its address and public key go into `.env.development.local`, and `npx supabase status` prints them. `.env.local` holds the online project and is what `npm run build` uses.
 
 ## Rules
 
@@ -53,7 +53,7 @@ The local test account is in `supabase/seed.sql`. The address and public key of 
 
 ### Secrets and personal data
 
-- Keys, passwords and tokens never go into code, documents, tests or commit messages. They go into `.env.local`, which git ignores.
+- Keys, passwords and tokens never go into code, documents, tests or commit messages. They go into `.env.local` or `.env.development.local`, which git ignores.
 - `.env.example` holds variable names only, no values.
 - Anything starting with `VITE_` ends up in the browser, where anyone can read it. A secret key (`sb_secret_...`, `service_role`) never gets that prefix and is never used in `src/`.
 - Real notes and the Bookopedia export never enter the repository. Use made-up ones for samples and tests.
