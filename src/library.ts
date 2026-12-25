@@ -3,7 +3,8 @@ import { supabase } from './supabase';
 
 export type Source = Tables<'sources'>;
 export type Note = Tables<'notes'>;
-export type Library = { sources: Source[]; notes: Note[] };
+export type Chapter = Tables<'chapters'>;
+export type Library = { sources: Source[]; chapters: Chapter[]; notes: Note[] };
 
 type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
 
@@ -20,11 +21,12 @@ export async function readAll<T>(page: (from: number, to: number) => Page<T>, si
 
 export async function loadLibrary(): Promise<Library> {
   const newest = { ascending: false };
-  const [sources, notes] = await Promise.all([
+  const [sources, chapters, notes] = await Promise.all([
     readAll((a, b) => supabase.from('sources').select().order('created_at', newest).order('id').range(a, b)),
+    readAll((a, b) => supabase.from('chapters').select().order('created_at', newest).order('id').range(a, b)),
     readAll((a, b) => supabase.from('notes').select().order('created_at', newest).order('id').range(a, b)),
   ]);
-  return { sources, notes };
+  return { sources, chapters, notes };
 }
 
 // Upsert, so that saving again after a lost answer changes the same row instead of adding another.
@@ -34,10 +36,21 @@ export async function saveSource(source: TablesInsert<'sources'>): Promise<Sourc
   return data;
 }
 
+export async function saveChapter(chapter: TablesInsert<'chapters'>): Promise<Chapter> {
+  const { data, error } = await supabase.from('chapters').upsert(chapter).select().single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function saveNote(note: TablesInsert<'notes'>): Promise<Note> {
   const { data, error } = await supabase.from('notes').upsert(note).select().single();
   if (error) throw new Error(error.message);
   return data;
+}
+
+export async function starNote(id: string, starred: boolean) {
+  const { error } = await supabase.from('notes').update({ starred }).eq('id', id);
+  if (error) throw new Error(error.message);
 }
 
 export async function deleteNote(id: string) {
@@ -49,7 +62,11 @@ export async function deleteNote(id: string) {
 export const put = <T extends { id: string }>(list: T[], row: T) =>
   list.some((x) => x.id === row.id) ? list.map((x) => (x.id === row.id ? row : x)) : [row, ...list];
 
-const position = (n: Note) => n.page ?? n.seconds ?? Infinity;
+export const position = (n: Note) => n.page ?? n.seconds ?? Infinity;
 export const byPosition = (a: Note, b: Note) => position(a) - position(b) || a.created_at.localeCompare(b.created_at);
 
 export const countNotes = (n: number) => (n === 1 ? '1 note' : `${n} notes`);
+export function countStarred(notes: Note[]) {
+  const starred = notes.filter((n) => n.starred).length;
+  return countNotes(notes.length) + (starred ? `, ${starred} starred` : '');
+}

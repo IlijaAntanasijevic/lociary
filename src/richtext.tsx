@@ -26,13 +26,13 @@ export const plain = (md: string, sep = ' ') =>
   lines(md).map((l) => (l.li ? '• ' : '') + l.r.map((x) => x.t).join('')).filter((l) => l || sep !== ' ').join(sep);
 
 // Builds React elements, never an HTML string, so nothing in a note can run as code.
-export function rich(md: string): ReactNode[] {
+export function rich(md: string, paint: (t: string, key: number) => ReactNode = (t) => t): ReactNode[] {
   const out: ReactNode[] = [];
   let items: ReactNode[] = [];
   const endList = () => { if (items.length) out.push(<ul key={`l${out.length}`}>{items}</ul>); items = []; };
   lines(md).forEach((l, n) => {
     const text = l.r.map(({ t, b, i }, k) => {
-      const x = i ? <i key={k}>{t}</i> : t;
+      const p = paint(t, k), x = i ? <i key={k}>{p}</i> : p;
       return b ? <b key={k}>{x}</b> : x;
     });
     if (l.li) return void items.push(<li key={n}>{text.length ? text : <br />}</li>);

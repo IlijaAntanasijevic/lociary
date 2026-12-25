@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { countNotes } from './library';
+import { noteOfDay } from './grouping';
+import { countNotes, countStarred } from './library';
+import { plain } from './richtext';
 import { supabase } from './supabase';
-import { Empty, FIND, GROUPS, Icon, Screen, type Shared, SourceCover } from './ui';
+import { Bar, Empty, FIND, GROUPS, Icon, Screen, type Shared, SourceCover, SourceRow, placeOf } from './ui';
 
 const WIDTH = { book: 100, video: 208, notebook: 124 };
 
@@ -9,9 +11,17 @@ export const ShelfHead = ({ children }: { children?: ReactNode }) => <header cla
 export const SignOut = () => <div className="foot"><button onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button></div>;
 
 export function Shelf({ library: { sources, notes }, onSearch }: Shared & { onSearch: () => void }) {
+  const today = noteOfDay(notes);
   return (
     <Screen>
       <ShelfHead><a className="find" href="#search" onClick={onSearch}><Icon d={FIND} />Search all notes</a></ShelfHead>
+      {today && (
+        <a className="day" href={`#note-${today.id}`}>
+          <b>Note of the day</b>
+          <q>{plain(today.body)}</q>
+          <small>{[sources.find((s) => s.id === today.source_id)!.title, placeOf(today)].filter(Boolean).join(', ')}</small>
+        </a>
+      )}
       {!sources.length && (
         <Empty title="Your shelf is empty" text="Add your first note and its book, video or notebook will appear here.">
           <a className="b p" href="#new">Add a note</a>
@@ -21,7 +31,7 @@ export function Shelf({ library: { sources, notes }, onSearch }: Shared & { onSe
         const items = sources.filter((s) => s.type === type);
         return items.length > 0 && (
           <section key={type}>
-            <div className="row"><h2>{title}</h2></div>
+            <div className="row"><h2>{title}</h2><a href={`#list-${type}`} aria-label={`${title}, show all`}>All ({items.length})</a></div>
             <ul className="shelf">
               {items.map((s) => (
                 <li key={s.id} style={{ width: WIDTH[type] }}>
@@ -36,6 +46,16 @@ export function Shelf({ library: { sources, notes }, onSearch }: Shared & { onSe
         );
       })}
       <SignOut />
+    </Screen>
+  );
+}
+
+export function ListScreen({ library: { sources, notes }, type, title }: Shared & { type: string; title: string }) {
+  const items = sources.filter((s) => s.type === type);
+  return (
+    <Screen bar={<Bar title={title} />}>
+      {items.map((s) => <SourceRow key={s.id} source={s} count={countStarred(notes.filter((n) => n.source_id === s.id))} />)}
+      {!items.length && <Empty title="Nothing here yet" text="A source is added together with its first note." />}
     </Screen>
   );
 }

@@ -1,14 +1,15 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { type Library, loadLibrary } from './library';
+import { ExportScreen } from './ExportScreen';
+import { type Library, loadLibrary, starNote } from './library';
 import { Login } from './Login';
 import { NoteForm } from './NoteForm';
 import { NoteScreen } from './NoteScreen';
 import { useRoute } from './route';
 import { type Query, SearchScreen } from './SearchScreen';
-import { Shelf, ShelfHead, SignOut } from './Shelf';
+import { ListScreen, Shelf, ShelfHead, SignOut } from './Shelf';
 import { SourceScreen } from './SourceScreen';
 import { supabase } from './supabase';
-import { Ask, Empty, Gone, Icon, type Question, type Shared } from './ui';
+import { Ask, Empty, GROUPS, Gone, Icon, type Question, type Shared } from './ui';
 
 export function App() {
   const [userId, setUserId] = useState<string | null>(); // undefined until the saved session is read
@@ -58,6 +59,16 @@ function Notes({ userId }: { userId: string }) {
       clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setMessage(''), ms);
     },
+    star: async ({ id, starred }) => {
+      const show = (on: boolean) => shared.update((l) => ({ ...l, notes: l.notes.map((n) => (n.id === id ? { ...n, starred: on } : n)) }));
+      show(!starred);
+      try {
+        await starNote(id, !starred);
+      } catch {
+        show(starred);
+        shared.toast('The star was not saved. Check your connection and try again.', 6000);
+      }
+    },
   };
 
   const [, screen, id] = route.match(/^([a-z]*)-?(.*)$/)!;
@@ -68,6 +79,9 @@ function Notes({ userId }: { userId: string }) {
     if (screen === '') return <Shelf {...shared} onSearch={() => setQuery(NO_QUERY)} />;
     if (screen === 'search') return <SearchScreen {...shared} query={query} setQuery={setQuery} />;
     if (screen === 'source' && source) return <SourceScreen {...shared} source={source} />;
+    if (screen === 'export' && source) return <ExportScreen {...shared} source={source} />;
+    const group = GROUPS.find(([type]) => screen === 'list' && type === id);
+    if (group) return <ListScreen {...shared} type={group[0]} title={group[1]} />;
     if (screen === 'note' && note && source) return <NoteScreen {...shared} note={note} source={source} />;
     if (screen === 'edit' && note) return <NoteForm {...shared} note={note} />;
     if (screen === 'new') return <NoteForm {...shared} sourceId={source?.id} />;
@@ -77,7 +91,7 @@ function Notes({ userId }: { userId: string }) {
   return (
     <>
       <Fragment key={route}>{show()}</Fragment>
-      {screen !== 'new' && screen !== 'edit' && (
+      {!['new', 'edit', 'export'].includes(screen!) && (
         <a className="fab" href={screen === 'source' && source ? `#new-${source.id}` : '#new'} aria-label="Add a note"><Icon d="M12 5v14M5 12h14" /></a>
       )}
       <div className="toast" role="status">{message}</div>

@@ -3,6 +3,7 @@
 export type Draft = {
   id: string; // chosen here, not by the database, so saving again after a lost answer does not make a second note
   kind: string; source: string; page: string; time: string; title: string; text: string;
+  chapter: string; newChapterId: string; chName: string;
   newSourceId: string; sTitle: string; sAuthor: string; sUrl: string; color: string;
 };
 type Drafts = Record<string, Draft>;

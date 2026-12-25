@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Library, Note, Source } from './library';
+import type { Chapter, Library, Note, Source } from './library';
 import { buildIndex, cut, has, pieces, same, search, words } from './search';
 
 const finds = (query: string, text: string) => has(text, words(query));
@@ -30,10 +30,11 @@ test('the same title in other letters is the same', () => {
 });
 
 const source = (id: string, type: string, title: string, author = '') => ({ id, type, title, author }) as Source;
-const note = (id: string, source_id: string, title: string, body = '') => ({ id, source_id, title, body }) as Note;
+const note = (id: string, source_id: string, title: string, body = '', chapter_id: string | null = null) => ({ id, source_id, title, body, chapter_id }) as Note;
 const library: Library = {
   sources: [source('b', 'book', 'Quiet Mornings', 'Lena Vidor'), source('v', 'video', 'Sleep and memory')],
-  notes: [note('1', 'v', 'Sketch'), note('2', 'b', 'Coffee', 'Ten **pages** first'), note('3', 'b', '', 'I sleep in the morning')],
+  chapters: [{ id: 'c', name: '3. The Évening' } as Chapter],
+  notes: [note('1', 'v', 'Sketch'), note('2', 'b', 'Coffee', 'Ten **pages** first', 'c'), note('3', 'b', '', 'I sleep in the morning')],
 };
 const run = (query: string, type = 'all') => {
   const r = search(buildIndex(library), words(query), type);
@@ -43,6 +44,7 @@ const run = (query: string, type = 'all') => {
 test('searches notes together with their source; a match in the note itself comes first', () => {
   expect(run('sleep')).toEqual(['v', '31']);
   expect(run('lena coffee')).toEqual(['', '2']);
+  expect(run('evening')).toEqual(['', '2']);
   expect(run('pages')).toEqual(['', '2']);
   expect(run('sleep', 'video')).toEqual(['v', '1']);
   expect(run('')).toEqual(['', '123']);

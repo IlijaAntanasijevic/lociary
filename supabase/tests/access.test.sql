@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'ana@lociary.test'),
@@ -24,6 +24,8 @@ select is((select count(*) from notes), 1::bigint, 'owner sees the note');
 
 -- The rules of a note
 select lives_ok($$insert into notes (title, source_id, page) values ('Only on paper', '33333333-0000-0000-0000-000000000001', 3)$$, 'a notebook holds notes like any other source');
+select lives_ok($$insert into notes (kind, body, source_id) values ('text', repeat('Long passage. ', 200), '11111111-0000-0000-0000-000000000001')$$, 'a long plain passage is a note');
+select throws_ok($$insert into notes (kind, body, source_id) values ('other', 'x', '11111111-0000-0000-0000-000000000001')$$, '23514', null, 'an unknown kind is refused');
 select throws_ok($$insert into notes (body) values ('Nowhere')$$, '23502', null, 'a note needs a source');
 select throws_ok($$insert into notes (body, source_id) values (' ', '11111111-0000-0000-0000-000000000001')$$, '23514', null, 'a note needs a title or text');
 select throws_ok($$insert into notes (body, source_id, page, seconds) values ('x', '11111111-0000-0000-0000-000000000001', 5, 60)$$, '23514', null, 'a note has a page or a time, not both');

@@ -16,11 +16,12 @@ Name: LOCIARY (loci + library). Check the trademark and domain before launch. Th
 ## First version
 - Home: search, note of the day, then the shelf (Books, Videos and posts, Notebooks).
 - Note of the day: one per day, picked from starred notes first, otherwise from all notes with text.
+- A note is a quote, a text or my thought. A text is a plain passage or an explanation, often long. It never appears on the home screen, not as the note of the day and not under "Recently added"; search finds it when you type. Lists show its first three lines.
 - Books: added by title search, with real covers; a cover is drawn when none exists. A book already on the shelf is not added twice.
 - Writing: typing only. Bold, italic, list, full screen, "Save and add next" (keeps the source and chapter).
 - A star on every note, a count and filter inside a source, a thicker line on the page map.
 - Chapters in books: created while writing, never required. Without chapters, notes are grouped by page. Search also finds chapter names.
-- Export: a whole book or notebook as a document (copy now, PDF in the real app); copy a note with its source.
+- Export: a whole book or notebook as a document (copy, or PDF through the browser's print); copy a note with its source.
 - One-time import from Bookopedia.
 
 ## Look: direction A, Pencil

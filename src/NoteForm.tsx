@@ -1,27 +1,28 @@
 import { type FormEvent, type InputHTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
 import { type Draft, getDraft, setDraft } from './drafts';
 import { Editor } from './Editor';
-import { type Note, put, saveNote, saveSource } from './library';
+import { type Note, put, saveChapter, saveNote, saveSource } from './library';
 import { back, replace } from './route';
 import { same } from './search';
 import { clock, link, parseTime } from './time';
-import { COLORS, CROSS, GROUPS, Icon, Screen, type Shared } from './ui';
+import { COLORS, CROSS, GROUPS, Icon, KINDS, Screen, type Shared } from './ui';
 
 const NEW: Record<string, string> = { book: 'New book…', video: 'New video or post…', notebook: 'New notebook…' };
 
 const blank = (): Draft => ({
   id: crypto.randomUUID(), kind: 'quote', source: '', page: '', time: '', title: '', text: '',
+  chapter: '', newChapterId: crypto.randomUUID(), chName: '',
   newSourceId: crypto.randomUUID(), sTitle: '', sAuthor: '', sUrl: '', color: 'blue',
 });
 const fromNote = (n: Note): Draft => ({
-  ...blank(), id: n.id, kind: n.kind, source: n.source_id, title: n.title, text: n.body,
+  ...blank(), id: n.id, kind: n.kind, source: n.source_id, chapter: n.chapter_id ?? '', title: n.title, text: n.body,
   page: n.page ? String(n.page) : '', time: n.seconds != null ? clock(n.seconds) : '',
 });
 
 type Props = Shared & { note?: Note; sourceId?: string };
 type Next = { draft: Partial<Draft>; page: number | null };
 
-// "Save and add next" starts a fresh form that keeps the source.
+// "Save and add next" starts a fresh form that keeps the source, chapter and kind.
 export function NoteForm(props: Props) {
   const [round, setRound] = useState<{ n: number; next?: Next }>({ n: 0 });
   return <Form key={round.n} {...props} next={round.next} onNext={(next) => setRound({ n: round.n + 1, next })} />;
@@ -39,6 +40,8 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
   const isNew = v.source in NEW;
   const source = library.sources.find((s) => s.id === v.source);
   const type = isNew ? v.source : source?.type;
+  const chapters = library.chapters.filter((c) => c.source_id === v.source).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const chapter = type !== 'book' ? '' : v.chapter === 'new' || chapters.some((c) => c.id === v.chapter) ? v.chapter : '';
 
   useEffect(() => {
     if (found) toast('Your unfinished note is back');
@@ -64,6 +67,8 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
     if (type && type !== 'video') {
       if (page ? !/^[1-9]\d{0,4}$/.test(page) : type === 'notebook') e.page = page ? 'Enter a page number, like 84.' : 'Enter the page, so you can find it later.';
     }
+    if (chapter === 'new' && !v.chName.trim()) e.chName = 'Enter a chapter name.';
+    else if (chapter === 'new' && chapters.some((c) => c.id !== v.newChapterId && same(c.name, v.chName))) e.chName = 'This chapter already exists. Choose it in the list above.';
     if (type === 'video' && time && seconds === null) e.time = 'Enter it as 12:40, or paste a link that includes a time.';
     if (!v.title.trim() && !v.text) e.title = 'Add some text, or at least what the note is about.';
     setBad(e);
@@ -77,7 +82,8 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
     if (!place) return setFull(false);
     setBusy(true);
     try {
-      let source_id = v.source;
+      let source_id = v.source, chapter_id = chapter || null;
+      const done: Partial<Draft> = {}; // if a later step fails, the next try uses what is already saved
       if (isNew) {
         const s = await saveSource({
           id: v.newSourceId, type: v.source, title: v.sTitle.trim(),
@@ -86,16 +92,22 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
           color: v.source === 'notebook' ? v.color : null,
         });
         update((l) => ({ ...l, sources: put(l.sources, s) }));
-        change({ source: (source_id = s.id) }); // if the note itself fails, the next try uses this source
+        done.source = source_id = s.id;
+        change(done);
+      }
+      if (chapter === 'new') {
+        const c = await saveChapter({ id: v.newChapterId, source_id, name: v.chName.trim() });
+        update((l) => ({ ...l, chapters: put(l.chapters, c) }));
+        done.chapter = chapter_id = c.id;
+        change(done);
       }
       const saved = await saveNote({
-        id: v.id, source_id, kind: v.kind, title: v.title.trim(), body: v.text, ...place,
-        chapter_id: note?.source_id === source_id ? note.chapter_id : null, // a chapter belongs to one book
+        id: v.id, source_id, kind: v.kind, title: v.title.trim(), body: v.text, ...place, chapter_id,
       });
       setDraft(userId, name);
       update((l) => ({ ...l, notes: put(l.notes, saved) }));
       if (more) {
-        onNext({ draft: { source: source_id, kind: v.kind }, page: saved.page });
+        onNext({ draft: { source: source_id, chapter: chapter_id ?? '', kind: v.kind }, page: saved.page });
         return toast('Saved. Add the next one');
       }
       if (note) back();
@@ -141,7 +153,7 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
         <div className="two">
           <div className="f">
             <label htmlFor="source">Where it’s from</label>
-            <select id="source" value={type ? v.source : ''} aria-invalid={!!bad.source} aria-describedby="source-e" onChange={(e) => change({ source: e.target.value })}>
+            <select id="source" value={type ? v.source : ''} aria-invalid={!!bad.source} aria-describedby="source-e" onChange={(e) => change({ source: e.target.value, chapter: '' })}>
               <option value="">Choose…</option>
               {Object.entries(NEW).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
               {GROUPS.map(([k, t]) => {
@@ -177,10 +189,21 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
             )}
           </div>
         )}
+        {type === 'book' && (
+          <div className="f">
+            <label htmlFor="chapter">Chapter (optional)</label>
+            <select id="chapter" value={chapter} onChange={(e) => change({ chapter: e.target.value })}>
+              <option value="">No chapter</option>
+              <option value="new">New chapter…</option>
+              {chapters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+        )}
+        {chapter === 'new' && <div className="new">{field('chName', 'Chapter name', {}, 'For example “3. Attention in motion”.')}</div>}
         <fieldset>
           <legend>What is this</legend>
           <div className="seg">
-            {[['quote', 'Quote'], ['thought', 'My thought']].map(([k, t]) => (
+            {KINDS.map(([k, t]) => (
               <label key={k}><input type="radio" name="kind" checked={v.kind === k} onChange={() => change({ kind: k })} /><span>{t}</span></label>
             ))}
           </div>

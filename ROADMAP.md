@@ -2,7 +2,7 @@
 
 This file tracks what is done and what comes next. Work goes in order, one phase at a time. A phase is finished only when everything under "Done when" is true.
 
-**Now:** phase 2 built, waits for the owner to try it and approve phase 3
+**Now:** phase 3 built, waits for the owner to try it and approve phase 4
 
 Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can do.
 
@@ -43,12 +43,14 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 ## Phase 3: Heavily underlined books
 
-- [ ] Chapters
-- [ ] Stars and filter
-- [ ] Page map and search inside a source
-- [ ] Skim and read modes
-- [ ] Note of the day
-- [ ] Export a book or notebook as a document and PDF
+- [x] "Text" as a third kind of note, next to a quote and a thought
+- [x] Chapters
+- [x] Stars and filter
+- [x] Page map and search inside a source
+- [x] Skim and read modes
+- [x] Note of the day
+- [x] "All" list for books, videos and notebooks
+- [x] Export a book or notebook as a document and PDF
 
 **Done when:** a book with 300 notes stays clear and fast on a phone.
 

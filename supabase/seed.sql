@@ -25,3 +25,14 @@ insert into public.notes (kind, title, body, starred, source_id, chapter_id, pag
   ('thought', 'Sleep settles what we learned', 'Go over it again in the morning, briefly.', false, '00000000-0000-4000-8000-000000000004', null, null, 760),
   ('thought', 'Try: reading before coffee', 'Ten pages before coffee, two weeks in a row.', false, '00000000-0000-4000-8000-000000000005', null, 9, null),
   ('quote', 'Why students write by hand', '', false, '00000000-0000-4000-8000-000000000006', null, 12, null);
+
+-- A heavily underlined book, to check that 300 notes stay clear and fast.
+insert into public.sources (id, type, title, author) values
+  ('00000000-0000-4000-8000-000000000007', 'book', 'The Long Walk Home', 'Ada Fennimore');
+insert into public.notes (kind, title, body, starred, source_id, page)
+select (array['quote', 'text', 'thought'])[1 + n % 3],
+  case when n % 5 = 0 then 'Made-up heading ' || n else '' end,
+  case when n % 10 = 0 then repeat('This is a made-up explanation that goes on for a while, the way a real book does. ', 9) || E'\n\n- **first** point\n- second point'
+    else 'Made-up note number ' || n || ' about walking, rest and attention.' end,
+  n % 17 = 0, '00000000-0000-4000-8000-000000000007', 1 + n * 13 / 10
+from generate_series(1, 300) n;

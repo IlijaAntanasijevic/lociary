@@ -2,10 +2,11 @@ import { type Note, type Source, deleteNote } from './library';
 import { plain, rich } from './richtext';
 import { back } from './route';
 import { clock, isYouTube, link, openAt } from './time';
-import { Bar, NoText, Screen, type Shared, SourceCover, placeOf } from './ui';
+import { Bar, KINDS, NoText, Screen, type Shared, SourceCover, Star, placeOf } from './ui';
 
-export function NoteScreen({ note: n, source: s, update, toast, ask }: Shared & { note: Note; source: Source }) {
+export function NoteScreen({ note: n, source: s, library, update, toast, ask, star }: Shared & { note: Note; source: Source }) {
   const url = openAt(s.url, n.seconds), edit = `#edit-${n.id}`;
+  const chapter = library.chapters.find((c) => c.id === n.chapter_id);
   const oneLineQuote = n.kind === 'quote' && !n.body.includes('\n') && !n.body.startsWith('- ');
 
   async function copy() {
@@ -29,9 +30,9 @@ export function NoteScreen({ note: n, source: s, update, toast, ask }: Shared & 
   }
 
   return (
-    <Screen bar={<Bar title="Note"><a className="tb" href={edit}>Edit</a></Bar>}>
+    <Screen bar={<Bar title="Note"><Star note={n} onStar={star} /><a className="tb" href={edit}>Edit</a></Bar>}>
       <article className="read">
-        <span className="kind">{n.kind === 'quote' ? 'Quote' : 'My thought'}</span>
+        <span className="kind">{KINDS.find(([k]) => k === n.kind)![1]}</span>
         {n.title && <h1>{n.title}</h1>}
         {n.body ? <blockquote className="rich">{rich(oneLineQuote ? `“${n.body}”` : n.body)}</blockquote> : (
           <>
@@ -49,6 +50,7 @@ export function NoteScreen({ note: n, source: s, update, toast, ask }: Shared & 
             <b>{s.title}</b>
             {s.author && <small>{s.author}</small>}
             <span className="big">{s.type === 'video' ? (n.seconds != null ? `At ${clock(n.seconds)}` : 'No time saved') : n.page ? `Page ${n.page}` : 'No page saved'}</span>
+            {chapter && <small>{chapter.name}</small>}
           </span>
         </a>
         {url && (

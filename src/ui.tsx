@@ -1,12 +1,13 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
-import { type Library, type Note, type Source, countNotes } from './library';
-import { plain } from './richtext';
+import type { Chapter, Library, Note, Source } from './library';
+import { plain, rich } from './richtext';
 import { back, hasMoved, saveScroll, startScroll } from './route';
-import { cut, pieces } from './search';
+import { cut, has, pieces } from './search';
 import { clock } from './time';
 
 export const COLORS: Record<string, string> = { blue: '#2f56c9', black: '#2a2d38', green: '#1f7a50', yellow: '#d99a12', purple: '#7460b8' };
 const COVERS = ['#1d5e6b', '#7a3558', '#2f4a8f', '#4b6b2f', '#8a5a1c', '#554a8c'];
+export const KINDS = [['quote', 'Quote'], ['text', 'Text'], ['thought', 'My thought']] as const;
 export const GROUPS = [['book', 'Books'], ['video', 'Videos and posts'], ['notebook', 'Notebooks']] as const;
 
 // What every screen gets from App.
@@ -17,6 +18,7 @@ export type Shared = {
   update: (change: (l: Library) => Library) => void;
   toast: (text: string, ms?: number) => void;
   ask: (q: Question) => void;
+  star: (n: Note) => void;
 };
 
 export const Icon = ({ d }: { d: string }) => <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
@@ -83,10 +85,10 @@ export function SourceCover({ source: s }: { source: Source }) {
   );
 }
 
-export const SourceRow = ({ source: s, count, ws }: { source: Source; count: number; ws: string[] }) => (
+export const SourceRow = ({ source: s, count, ws = [] }: { source: Source; count: string; ws?: string[] }) => (
   <a className="src" href={`#source-${s.id}`}>
     <span className="mini"><SourceCover source={s} /></span>
-    <span><b><Paint s={s.title} ws={ws} /></b><small>{s.author && <><Paint s={s.author} ws={ws} />, </>}{countNotes(count)}</small></span>
+    <span><b><Paint s={s.title} ws={ws} /></b><small>{s.author && <><Paint s={s.author} ws={ws} />, </>}{count}</small></span>
   </a>
 );
 
@@ -96,21 +98,36 @@ export const NoText = ({ source }: { source: Source }) => (
   <span className="only">{source.type === 'notebook' ? 'Only on paper' : 'No text yet'}</span>
 );
 
+export const StarIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" /></svg>;
+export const Star = ({ note: n, onStar }: { note: Note; onStar: (n: Note) => void }) => (
+  <button className="st" aria-pressed={n.starred} aria-label="Star this note" onClick={() => onStar(n)}><StarIcon /></button>
+);
+
 // Inside a source the row starts with the page or time; elsewhere it says which source the note is from.
-export function NoteRow({ note: n, source: s, ws = [], inSource }: { note: Note; source: Source; ws?: string[]; inSource?: boolean }) {
+type RowProps = { note: Note; source: Source; onStar: (n: Note) => void; ws?: string[]; chapter?: Chapter; inSource?: boolean; whole?: boolean; part?: number };
+export function NoteRow({ note: n, source: s, onStar, ws = [], chapter, inSource, whole, part }: RowProps) {
   const place = placeOf(n);
+  const byChapter = chapter && ws.some((w) => has(chapter.name, [w])); // says why the note was found
   return (
-    <div className="note">
+    <div className="note" data-part={part}>
       <a href={`#note-${n.id}`}>
         {inSource && <span className="loc">{place || '–'}</span>}
         <span>
           {n.title && <b><Paint s={n.title} ws={ws} /></b>}
-          {n.body ? <p><Paint s={cut(plain(n.body), ws)} ws={ws} /></p> : <><NoText source={s} /><br /></>}
+          {!n.body ? <><NoText source={s} /><br /></>
+            : whole ? <div className="rich">{rich(n.body, (t, k) => <Paint key={k} s={t} ws={ws} />)}</div>
+            : <p><Paint s={cut(plain(n.body), ws)} ws={ws} /></p>}
           <small>
-            {inSource ? n.kind === 'thought' && 'My thought' : <><Paint s={[s.title, s.author].filter(Boolean).join(', ')} ws={ws} />{place && `, ${place}`}</>}
+            {inSource ? n.kind === 'thought' && 'My thought' : (
+              <>
+                <Paint s={[s.title, s.author].filter(Boolean).join(', ')} ws={ws} />{place && `, ${place}`}
+                {byChapter && <><br /><Paint s={chapter.name} ws={ws} /></>}
+              </>
+            )}
           </small>
         </span>
       </a>
+      <Star note={n} onStar={onStar} />
     </div>
   );
 }
