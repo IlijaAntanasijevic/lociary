@@ -58,6 +58,25 @@ export async function deleteNote(id: string) {
   if (error) throw new Error(error.message);
 }
 
+export async function deleteChapter(id: string) {
+  const { error } = await supabase.from('chapters').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+// Together with its chapters and notes.
+export async function deleteSource(source: string) {
+  const { error } = await supabase.rpc('delete_source', { source });
+  if (error) throw new Error(error.message);
+}
+
+export async function mergeSource(source: string, target: string) {
+  const { error } = await supabase.rpc('merge_source', { source, target });
+  if (error) throw new Error(error.message);
+}
+
+export const chaptersOf = (l: Library, sourceId: string) =>
+  l.chapters.filter((c) => c.source_id === sourceId).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
 // Replaces a row in place, or puts a new one first: lists are ordered newest first.
 export const put = <T extends { id: string }>(list: T[], row: T) =>
   list.some((x) => x.id === row.id) ? list.map((x) => (x.id === row.id ? row : x)) : [row, ...list];

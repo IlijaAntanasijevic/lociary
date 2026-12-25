@@ -7,6 +7,8 @@ import { NoteScreen } from './NoteScreen';
 import { useRoute } from './route';
 import { type Query, SearchScreen } from './SearchScreen';
 import { ListScreen, Shelf, ShelfHead, SignOut } from './Shelf';
+import { Settings } from './Settings';
+import { SourceForm } from './SourceForm';
 import { SourceScreen } from './SourceScreen';
 import { supabase } from './supabase';
 import { Ask, Empty, GROUPS, Gone, Icon, type Question, type Shared } from './ui';
@@ -84,6 +86,8 @@ function Notes({ userId }: { userId: string }) {
     if (group) return <ListScreen {...shared} type={group[0]} title={group[1]} />;
     if (screen === 'note' && note && source) return <NoteScreen {...shared} note={note} source={source} />;
     if (screen === 'edit' && note) return <NoteForm {...shared} note={note} />;
+    if (screen === 'edit' && source) return <SourceForm {...shared} source={source} />;
+    if (screen === 'settings') return <Settings />;
     if (screen === 'new') return <NoteForm {...shared} sourceId={source?.id} />;
     return <Gone />;
   }
@@ -91,7 +95,7 @@ function Notes({ userId }: { userId: string }) {
   return (
     <>
       <Fragment key={route}>{show()}</Fragment>
-      {!['new', 'edit', 'export'].includes(screen!) && (
+      {!['new', 'edit', 'export', 'settings'].includes(screen!) && (
         <a className="fab" href={screen === 'source' && source ? `#new-${source.id}` : '#new'} aria-label="Add a note"><Icon d="M12 5v14M5 12h14" /></a>
       )}
       <div className="toast" role="status">{message}</div>

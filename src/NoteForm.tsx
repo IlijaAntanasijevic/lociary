@@ -1,18 +1,19 @@
-import { type FormEvent, type InputHTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type InputHTMLAttributes, useEffect, useRef, useState } from 'react';
 import { type Draft, getDraft, setDraft } from './drafts';
 import { Editor } from './Editor';
-import { type Note, put, saveChapter, saveNote, saveSource } from './library';
+import { type Note, chaptersOf, put, saveChapter, saveNote, saveSource } from './library';
 import { back, replace } from './route';
 import { same } from './search';
+import { Field, SourceFields, checkSource, toSource } from './SourceFields';
 import { clock, link, parseTime } from './time';
-import { COLORS, CROSS, GROUPS, Icon, KINDS, Screen, type Shared } from './ui';
+import { CROSS, GROUPS, Icon, KINDS, Screen, type Shared } from './ui';
 
 const NEW: Record<string, string> = { book: 'New book…', video: 'New video or post…', notebook: 'New notebook…' };
 
 const blank = (): Draft => ({
   id: crypto.randomUUID(), kind: 'quote', source: '', page: '', time: '', title: '', text: '',
   chapter: '', newChapterId: crypto.randomUUID(), chName: '',
-  newSourceId: crypto.randomUUID(), sTitle: '', sAuthor: '', sUrl: '', color: 'blue',
+  newSourceId: crypto.randomUUID(), sTitle: '', sAuthor: '', sUrl: '', color: 'blue', cover: '',
 });
 const fromNote = (n: Note): Draft => ({
   ...blank(), id: n.id, kind: n.kind, source: n.source_id, chapter: n.chapter_id ?? '', title: n.title, text: n.body,
@@ -40,7 +41,7 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
   const isNew = v.source in NEW;
   const source = library.sources.find((s) => s.id === v.source);
   const type = isNew ? v.source : source?.type;
-  const chapters = library.chapters.filter((c) => c.source_id === v.source).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const chapters = chaptersOf(library, v.source);
   const chapter = type !== 'book' ? '' : v.chapter === 'new' || chapters.some((c) => c.id === v.chapter) ? v.chapter : '';
 
   useEffect(() => {
@@ -60,10 +61,7 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
     const e: typeof bad = {};
     const page = v.page.trim(), time = v.time.trim(), seconds = type === 'video' && time ? parseTime(time) : null;
     if (!type) e.source = 'Choose a book, video or notebook, so the note has a place.';
-    if (isNew && !v.sTitle.trim()) e.sTitle = type === 'notebook' ? 'Enter a notebook name.' : 'Enter a title.';
-    else if (isNew && library.sources.some((s) => s.type === type && same(s.title, v.sTitle) && (type === 'notebook' || same(s.author, v.sAuthor))))
-      e.sTitle = 'This is already on your shelf. Choose it in the list above.';
-    if (v.source === 'video' && v.sUrl.trim() && !link(v.sUrl)) e.sUrl = 'The link should start with https://';
+    if (isNew) Object.assign(e, checkSource(v, v.source, library.sources, 'Choose it in the list above.'));
     if (type && type !== 'video') {
       if (page ? !/^[1-9]\d{0,4}$/.test(page) : type === 'notebook') e.page = page ? 'Enter a page number, like 84.' : 'Enter the page, so you can find it later.';
     }
@@ -85,12 +83,7 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
       let source_id = v.source, chapter_id = chapter || null;
       const done: Partial<Draft> = {}; // if a later step fails, the next try uses what is already saved
       if (isNew) {
-        const s = await saveSource({
-          id: v.newSourceId, type: v.source, title: v.sTitle.trim(),
-          author: v.source === 'notebook' ? '' : v.sAuthor.trim(),
-          url: v.source === 'video' ? link(v.sUrl)?.href ?? null : null,
-          color: v.source === 'notebook' ? v.color : null,
-        });
+        const s = await saveSource(toSource(v, v.source, v.newSourceId));
         update((l) => ({ ...l, sources: put(l.sources, s) }));
         done.source = source_id = s.id;
         change(done);
@@ -125,13 +118,8 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
   }
 
   const error = (id: keyof Draft) => <p className="err" id={`${id}-e`}>{bad[id]}</p>;
-  const field = (id: keyof Draft, label: string, attrs: InputHTMLAttributes<HTMLInputElement> = {}, hint?: ReactNode) => (
-    <div className="f">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} value={v[id]} autoComplete="off" aria-invalid={!!bad[id]} aria-describedby={`${id}-e`} onChange={(e) => change({ [id]: e.target.value })} {...attrs} />
-      {hint && <p className="hint">{hint}</p>}
-      {error(id)}
-    </div>
+  const field = (id: keyof Draft, label: string, attrs: InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => (
+    <Field id={id} label={label} value={v[id]} error={bad[id]} hint={hint} onText={(text) => change({ [id]: text })} {...attrs} />
   );
 
   const lastPage = Math.max(0, ...library.notes.filter((n) => n.source_id === v.source).map((n) => n.page ?? 0));
@@ -168,25 +156,13 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
         {hint && <p className="hint place">{hint}</p>}
         {isNew && (
           <div className="new">
-            {field('sTitle', type === 'notebook' ? 'Notebook name' : 'Title')}
-            {type !== 'notebook' && field('sAuthor', type === 'video' ? 'Channel or person' : 'Author')}
-            {type === 'video' && field('sUrl', 'Link (optional)', {
-              type: 'url', inputMode: 'url',
-              onChange: (e) => {
-                const sUrl = e.target.value, t = link(sUrl) && parseTime(sUrl);
-                change(t !== null ? { sUrl, time: clock(t) } : { sUrl });
-              },
-            }, 'If the link includes a time, it is filled in for you.')}
-            {type === 'notebook' && (
-              <fieldset>
-                <legend>Cover color</legend>
-                <div className="sw">
-                  {Object.entries(COLORS).map(([k, c]) => (
-                    <label key={k}><input type="radio" name="color" aria-label={k} checked={v.color === k} onChange={() => change({ color: k })} /><span style={{ background: c }} /></label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
+            <SourceFields v={v} type={v.source} id={v.newSourceId} bad={bad} urlHint="If the link includes a time, it is filled in for you."
+              shelf={library.sources} onPicked={() => document.getElementById('page')!.focus()}
+              onOwn={(s) => { change({ source: s.id, chapter: '', sTitle: '', sAuthor: '', cover: '' }); document.getElementById('page')!.focus(); }}
+              change={(part) => {
+                const t = part.sUrl && link(part.sUrl) ? parseTime(part.sUrl) : null;
+                change(t !== null ? { ...part, time: clock(t) } : part);
+              }} />
           </div>
         )}
         {type === 'book' && (

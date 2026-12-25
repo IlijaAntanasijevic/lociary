@@ -53,14 +53,14 @@ isOneToOne: false
                   ]
                 },"sources": {
                   Row: {
-                    "author": string,"color": string | null,"created_at": string,"id": string,"title": string,"type": string,"url": string | null,"user_id": string
+                    "author": string,"color": string | null,"cover_id": number | null,"created_at": string,"id": string,"title": string,"type": string,"url": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author"?: string,"color"?: string | null,"created_at"?: string,"id"?: string,"title": string,"type": string,"url"?: string | null,"user_id"?: string
+                    "author"?: string,"color"?: string | null,"cover_id"?: number | null,"created_at"?: string,"id"?: string,"title": string,"type": string,"url"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "author"?: string,"color"?: string | null,"created_at"?: string,"id"?: string,"title"?: string,"type"?: string,"url"?: string | null,"user_id"?: string
+                    "author"?: string,"color"?: string | null,"cover_id"?: number | null,"created_at"?: string,"id"?: string,"title"?: string,"type"?: string,"url"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -71,7 +71,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "delete_source":
+{ Args: { "source": string }; Returns: undefined
+                           },
+"merge_source":
+{ Args: { "source": string,"target": string }; Returns: undefined
+                           }
           }
           Enums: {
             [_ in never]: never

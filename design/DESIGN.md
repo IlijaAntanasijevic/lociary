@@ -17,10 +17,12 @@ Name: LOCIARY (loci + library). Check the trademark and domain before launch. Th
 - Home: search, note of the day, then the shelf (Books, Videos and posts, Notebooks).
 - Note of the day: one per day, picked from starred notes first, otherwise from all notes with text.
 - A note is a quote, a text or my thought. A text is a plain passage or an explanation, often long. It never appears on the home screen, not as the note of the day and not under "Recently added"; search finds it when you type. Lists show its first three lines.
-- Books: added by title search, with real covers; a cover is drawn when none exists. A book already on the shelf is not added twice.
+- Books: added by title search, with real covers; a cover is drawn when none exists. A book already on the shelf is not added twice. Only the typed title is sent to the book database.
 - Writing: typing only. Bold, italic, list, full screen, "Save and add next" (keeps the source and chapter).
 - A star on every note, a count and filter inside a source, a thicker line on the page map.
 - Chapters in books: created while writing, never required. Without chapters, notes are grouped by page. Search also finds chapter names.
+- Editing a book, video or notebook: title, author, link or color, cover, chapter names. Chapters follow the pages of their notes, so their order is not set by hand. Deleting a chapter keeps its notes; deleting a source deletes them, and the question says how many. Two copies of the same source can be joined.
+- Settings: the signed-in account, sign-out and where covers come from.
 - Export: a whole book or notebook as a document (copy, or PDF through the browser's print); copy a note with its source.
 - One-time import from Bookopedia.
 
@@ -32,13 +34,12 @@ Name: LOCIARY (loci + library). Check the trademark and domain before launch. Th
 - Live prototype: [prototype.html](prototype.html). The three directions compared: [directions.html](directions.html).
 
 ## Not drawn yet
-- Sign-in (built in the app, not in the prototype) and settings.
-- Editing a book, video, notebook or chapter (title, order, deletion).
+- Sign-in, settings and editing a source: built in the app, not in the prototype.
 - Import from Bookopedia.
 
 ## Open
 - Full backup in one file: suggested, not chosen.
-- Book data: start with Open Library, check how well it covers Serbian editions.
+- Book data comes from Open Library. It knows Serbian titles, but often has no cover for them.
 
 ## Later
 Search by meaning, topics, photographing pages, a quote as an image, app stores, public registration.

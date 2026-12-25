@@ -27,6 +27,14 @@ export function replace(route: string) {
   follow();
 }
 export const back = () => { if (trail.length > 1) history.back(); else location.hash = ''; };
+// After a deletion: goes back past every screen of the deleted item.
+export function leave(id: string) {
+  let n = 1;
+  while (trail.at(-1 - n)?.endsWith(id)) n++;
+  if (n >= trail.length) return replace('');
+  trail.splice(-n, n - 1);
+  history.go(-n);
+}
 export const isReturning = () => returning;
 export const hasMoved = () => moved;
 export const saveScroll = (y: number) => { scrolls[current] = y; };

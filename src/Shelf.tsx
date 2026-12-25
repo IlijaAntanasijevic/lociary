@@ -45,7 +45,7 @@ export function Shelf({ library: { sources, notes }, onSearch }: Shared & { onSe
           </section>
         );
       })}
-      <SignOut />
+      <div className="foot"><a href="#settings">Settings</a></div>
     </Screen>
   );
 }

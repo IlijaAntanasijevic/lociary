@@ -40,7 +40,7 @@ export function SourceScreen({ library, source: s, star }: Shared & { source: So
   }
 
   return (
-    <Screen bar={<Bar title={TYPES[s.type]!} ink>{s.type !== 'video' && all.length > 0 && <a className="tb" href={`#export-${s.id}`}>Export</a>}</Bar>}>
+    <Screen bar={<Bar title={TYPES[s.type]!} ink>{s.type !== 'video' && all.length > 0 && <a className="tb" href={`#export-${s.id}`}>Export</a>}<a className="tb" href={`#edit-${s.id}`}>Edit</a></Bar>}>
       <div className="hero ink">
         <SourceCover source={s} />
         <div><h1>{s.title}</h1><p>{s.author && <>{s.author}<br /></>}{countStarred(all)}</p></div>

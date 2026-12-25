@@ -2,7 +2,7 @@
 
 This file tracks what is done and what comes next. Work goes in order, one phase at a time. A phase is finished only when everything under "Done when" is true.
 
-**Now:** phase 3 built, waits for the owner to try it and approve phase 4
+**Now:** phase 4 built, waits for the owner to try it and approve phase 5
 
 Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can do.
 
@@ -56,10 +56,11 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 ## Phase 4: Books and shelf editing
 
-- [ ] Add a book by title, with its real cover
-- [ ] Drawn cover when there is no real one
-- [ ] Edit and delete a book, video, notebook or chapter
-- [ ] Settings and sign-out
+- [x] Add a book by title, with its real cover
+- [x] Drawn cover when there is no real one
+- [x] Edit and delete a book, video, notebook or chapter
+- [x] Join a book, video or notebook that was added twice
+- [x] Settings and sign-out
 
 **Done when:** a wrong title or a duplicate book can be fixed inside the app.
 
@@ -98,4 +99,4 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 - Full backup in one file: suggested, not decided.
 - The free Supabase plan pauses a project after a week without use. The paid plan does not.
-- How many Serbian editions the public book database has: not checked.
+- Serbian editions in Open Library: a handful of well-known titles were all found, but most had no cover, so the app draws one. The service is free and sometimes refuses for a minute; a cover can be added later from the edit screen.

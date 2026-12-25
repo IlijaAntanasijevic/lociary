@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { coverUrl } from './books';
 import type { Chapter, Library, Note, Source } from './library';
 import { plain, rich } from './richtext';
 import { back, hasMoved, saveScroll, startScroll } from './route';
@@ -68,7 +69,7 @@ export function Ask({ q, onClose }: { q: Question; onClose: () => void }) {
 export const Paint = ({ s, ws }: { s: string; ws: string[] }) =>
   ws.length ? pieces(s, ws).map(({ t, hit }, k) => (hit ? <mark key={k}>{t}</mark> : t)) : s;
 
-export function SourceCover({ source: s }: { source: Source }) {
+export function SourceCover({ source: s }: { source: Pick<Source, 'id' | 'type' | 'title' | 'author' | 'color' | 'cover_id'> }) {
   if (s.type === 'video')
     return (
       <span className="vid">
@@ -81,6 +82,8 @@ export function SourceCover({ source: s }: { source: Source }) {
     <span className="book" style={{ background: COVERS[parseInt(s.id.slice(-6), 16) % COVERS.length] }}>
       <b>{s.title}</b>
       <i>{s.author}</i>
+      {/* The photo lies over the drawn cover, which stays when the photo does not load. */}
+      {s.cover_id && <img key={s.cover_id} src={coverUrl(s.cover_id)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.hidden = true; }} />}
     </span>
   );
 }
