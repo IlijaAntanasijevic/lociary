@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react';
+import { ShelfHead } from './Shelf';
 import { supabase } from './supabase';
 
 export function Login() {
@@ -20,10 +21,7 @@ export function Login() {
 
   return (
     <main>
-      <header className="top">
-        <h1>LOCIARY</h1>
-        <p>Everything you underlined, in one place.</p>
-      </header>
+      <ShelfHead><p>Everything you underlined, in one place.</p></ShelfHead>
       <form onSubmit={signIn}>
         <div className="f">
           <label htmlFor="email">Email</label>

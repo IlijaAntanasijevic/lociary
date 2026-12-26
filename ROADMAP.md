@@ -2,7 +2,7 @@
 
 This file tracks what is done and what comes next. Work goes in order, one phase at a time. A phase is finished only when everything under "Done when" is true.
 
-**Now:** phase 5 built, waits for the owner to try it and approve phase 6
+**Now:** phase 6, the app is online, waits for the owner's check on the phone and a week of use
 
 Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can do.
 
@@ -10,7 +10,7 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 - [x] Features and look agreed ([design/DESIGN.md](design/DESIGN.md))
 - [x] Clickable prototype ([design/prototype.html](design/prototype.html))
-- [x] Private repository on GitHub
+- [x] Public repository on GitHub, so it holds no keys and no real notes
 - [x] Secret protection on commit, on push and on GitHub
 - [x] Rules for the agent ([CLAUDE.md](CLAUDE.md))
 
@@ -74,9 +74,10 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 ## Phase 6: On the phone
 
-- [ ] Put the app online
-- [ ] Add it to the phone's home screen
-- [ ] Check on a real phone: keyboard, writing, scrolling
+- [x] Put the app online: https://lociary.lociary.workers.dev
+- [x] Ready for the home screen: icon, name, no browser bar
+- [x] Check in an iPhone simulator: keyboard, writing, scrolling
+- [ ] (owner) Add it to the phone's home screen and check there: keyboard, writing, scrolling
 - [ ] (owner) One week of daily use and a list of complaints
 
 **Done when:** you use it every day instead of Bookopedia and leafing through notebooks.
