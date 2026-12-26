@@ -90,7 +90,7 @@ The last command prints the address and the publishable key of the local databas
 npm run dev
 ```
 
-It opens at http://127.0.0.1:5173. The local test account and its made-up notes are in [supabase/seed.sql](supabase/seed.sql).
+It opens at http://127.0.0.1:5180. The local test account and its made-up notes are in [supabase/seed.sql](supabase/seed.sql).
 
 ### Commands
 
