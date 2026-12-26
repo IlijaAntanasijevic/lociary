@@ -24,14 +24,15 @@ export function SourceScreen({ library, source: s, star }: Shared & { source: So
   const starred = large && filter.starred;
   const shown = all.filter((n) => (!starred || n.starred) && (!ws.length || has(`${n.title} ${plain(n.body)}`, ws)));
   const map = pageMap(s, all);
-  const groups = groupNotes(s, library.chapters.filter((c) => c.source_id === s.id), shown, all);
+  const chapters = library.chapters.filter((c) => c.source_id === s.id);
+  const groups = groupNotes(s, chapters, shown, all);
 
-  // The search and the map stay on top, so jumping to a note has to stop below them.
+  // On a phone the search and the map stay on top, so jumping to a note has to stop below them.
   useLayoutEffect(() => { list.current?.style.setProperty('--th', `${tools.current?.offsetHeight ?? 0}px`); });
 
   function change(part: Partial<typeof kept>) {
     setFilter((kept = { ...filter, ...part }));
-    if (list.current && tools.current && list.current.getBoundingClientRect().top < tools.current.getBoundingClientRect().bottom) list.current.scrollIntoView();
+    if (list.current && list.current.getBoundingClientRect().top < topOf(list.current)) list.current.scrollIntoView();
   }
 
   function jump(part: number) {
@@ -45,34 +46,44 @@ export function SourceScreen({ library, source: s, star }: Shared & { source: So
         <SourceCover source={s} />
         <div><h1>{s.title}</h1><p>{s.author && <>{s.author}<br /></>}{countStarred(all)}</p></div>
       </div>
-      {large && (
-        <div className="tools" ref={tools}>
-          <div>
-            <input type="search" enterKeyHint="search" autoComplete="off" placeholder="Search here" aria-label={`Search in: ${s.title}`}
-              value={filter.text} onChange={(e) => change({ text: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-            <button className="st" aria-pressed={filter.starred} aria-label="Starred only" onClick={() => change({ starred: !filter.starred })}><StarIcon /></button>
-            <div className="tgl">
-              {[false, true].map((on) => <button key={String(on)} aria-pressed={read === on} onClick={() => setRead((reading = on))}>{on ? 'Read' : 'Skim'}</button>)}
+      <div className="cols">
+        {large && (
+          <div className="tools" ref={tools}>
+            <div>
+              <input type="search" enterKeyHint="search" autoComplete="off" placeholder="Search here" aria-label={`Search in: ${s.title}`}
+                value={filter.text} onChange={(e) => change({ text: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+              <button className="st" aria-pressed={filter.starred} aria-label="Starred only" onClick={() => change({ starred: !filter.starred })}><StarIcon /></button>
+              <div className="tgl">
+                {[false, true].map((on) => <button key={String(on)} aria-pressed={read === on} onClick={() => setRead((reading = on))}>{on ? 'Read' : 'Skim'}</button>)}
+              </div>
             </div>
+            {map && <MapStrip map={map} notes={shown} onJump={jump} />}
+            {chapters.length > 0 && (
+              <nav className="chaps" aria-label="Chapters">
+                {groups.map((g, i) => <button key={g.title} onClick={() => list.current!.children[i]!.scrollIntoView()}><b>{g.title}</b><small>{g.pages}</small></button>)}
+              </nav>
+            )}
           </div>
-          {map && <MapStrip map={map} notes={shown} onJump={jump} />}
+        )}
+        <div className="list" ref={list}>
+          {groups.map((g) => (
+            <section key={g.title}>
+              {g.title && <h2 className="grp">{g.title}<small>{g.pages && `${g.pages}, `}{countNotes(g.notes.length)}</small></h2>}
+              {g.notes.map((n) => <NoteRow key={n.id} note={n} source={s} ws={ws} onStar={star} inSource whole={large && read} part={map ? partOf(n, map) : undefined} />)}
+            </section>
+          ))}
         </div>
-      )}
-      <div className="list" ref={list}>
-        {groups.map((g) => (
-          <section key={g.title}>
-            {g.title && <h2 className="grp">{g.title}<small>{g.pages && `${g.pages}, `}{countNotes(g.notes.length)}</small></h2>}
-            {g.notes.map((n) => <NoteRow key={n.id} note={n} source={s} ws={ws} onStar={star} inSource whole={large && read} part={map ? partOf(n, map) : undefined} />)}
-          </section>
-        ))}
+        {!all.length ? <Empty title="No notes" text="Add the first one with the button in the corner." />
+          : !shown.length && (ws.length
+            ? <Empty title="Not found here" text="Try a shorter word, or search all notes from the shelf." />
+            : <Empty title="No starred notes here" text="Tap the star next to a note to keep it within reach." />)}
       </div>
-      {!all.length ? <Empty title="No notes" text="Add the first one with the button in the corner." />
-        : !shown.length && (ws.length
-          ? <Empty title="Not found here" text="Try a shorter word, or search all notes from the shelf." />
-          : <Empty title="No starred notes here" text="Tap the star next to a note to keep it within reach." />)}
     </Screen>
   );
 }
+
+// Where a row stops when it is scrolled to: the top of the screen, or below the search and the map.
+const topOf = (row: Element) => row.closest('main')!.getBoundingClientRect().top + parseFloat(getComputedStyle(row).scrollMarginTop);
 
 // The book seen from the side: a line for every note, thicker when starred. Marks the part being read.
 function MapStrip({ map, notes, onJump }: { map: PageMap; notes: Note[]; onJump: (part: number) => void }) {
@@ -82,9 +93,9 @@ function MapStrip({ map, notes, onJump }: { map: PageMap; notes: Note[]; onJump:
   useEffect(() => {
     const main = box.current!.closest('main')!;
     const spot = () => {
-      const line = box.current!.getBoundingClientRect().bottom + 64;
+      const rows = main.querySelectorAll<HTMLElement>('.note'), line = rows[0] ? topOf(rows[0]) + 64 : 0;
       let part = 0;
-      for (const row of main.querySelectorAll<HTMLElement>('.note')) {
+      for (const row of rows) {
         if (part && row.getBoundingClientRect().top > line) break;
         part = Number(row.dataset.part);
       }

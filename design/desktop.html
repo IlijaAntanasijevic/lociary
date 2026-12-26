@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LOCIARY on a large screen: two proposals</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,700&display=swap">
+<style>
+/* Proposal only, with made-up notes. Below 900 px the app stays the phone layout it is today. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#14161d);--ink:light-dark(#171a24,#eceef4);--soft:light-dark(#5a6072,#a4aabc);
+ --line:light-dark(#dcdfe8,#303543);--fill:light-dark(#f1f2f6,#20242f);--edge:light-dark(#8a90a3,#6a7188);
+ --head:light-dark(#2340a8,#1d2f78);--grid:light-dark(#3150bb,#263a8a);
+ --blue:light-dark(#2340a8,#9db1ff);--btn:light-dark(#2340a8,#3f5fd6);--red:light-dark(#c4202e,#ff7a80);
+ --serif:'Literata',Georgia,serif;
+ --pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4C18 1.6 34 4.8 52 3S84 1.8 99 3.6' fill='none' stroke='%23e23a45' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+h1,h2,p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.paper{background-color:var(--head);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:#fff}
+.name{display:inline-block;font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;padding-bottom:9px;background:var(--pen) 0 100%/100% 8px no-repeat}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.find{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:12px;background:var(--bg);color:var(--soft)}
+.b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;font-weight:700;background:var(--fill)}
+.b.p{background:var(--btn);color:#fff}.b.w{background:#fff;color:#2340a8}
+.link{color:var(--blue);font-weight:600}
+.cover{display:flex;flex-direction:column;justify-content:space-between;width:var(--w,124px);height:calc(var(--w,124px)*1.5);padding:13px 8px 13px 18px;border-radius:3px 7px 7px 3px;color:#fff;position:relative;flex:none}
+.cover::before{content:"";position:absolute;inset:0 auto 0 8px;width:1.5px;background:#0003}
+.cover b{font:500 17px/1.2 var(--serif)}.cover i{font-style:normal;font-size:14px}
+.cover.nb{border-radius:5px 12px 12px 5px;height:calc(var(--w,124px)*1.26);padding:26px 12px 0 28px}.cover.nb::before{inset:0 auto 0 0;width:14px;border-radius:5px 0 0 5px}
+.cover.nb b{background:#fff;color:#171a24;border-radius:3px;padding:8px;font:700 14px/1.2 Figtree}
+.cover.vid{width:236px;height:133px;border-radius:9px;background:#20242f!important;border:1px solid light-dark(#20242f,#3b4152);padding:14px}.cover.vid::before{display:none}.cover.vid b{font:700 16px/1.22 Figtree}
+.cover.mini{--w:30px;padding:0}.cover.mini::before{left:4px}.cover.mini>*{display:none}.cover.mini.vid{width:30px;height:22px;border-radius:4px}.cover.mini.nb{height:36px;border-radius:3px 6px 6px 3px}.cover.mini.nb::before{left:0;width:6px}
+.day{display:block;padding:22px 26px;border-radius:12px;background:var(--fill)}.day b{font-size:15px;font-weight:600}
+.day q{display:block;quotes:none;font:24px/1.42 var(--serif);margin:6px 0 10px;max-width:46em}.day small{font-size:15px;color:var(--soft)}
+.group h2{font-size:20px;margin:34px 0 14px}.shelf{display:flex;flex-wrap:wrap;gap:26px 22px}.shelf small{display:block;margin-top:8px;font-size:14px;color:var(--soft)}
+.note{display:flex;gap:14px;padding:15px 20px;border-bottom:1px solid var(--line)}.note:hover{background:var(--fill)}
+.note.on{background:var(--fill);box-shadow:inset 4px 0 var(--btn)}
+.loc{flex:0 0 76px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}.note>span:nth-child(2){flex:1}
+.note b{display:block}.note p{font:16px/1.45 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.star{width:20px;height:20px;fill:none;stroke:var(--soft);stroke-width:1.8;stroke-linejoin:round;flex:none}.star.s{fill:var(--red);stroke:var(--red)}
+.grp{display:flex;justify-content:space-between;padding:20px 20px 8px;font-size:17px;font-weight:700;border-bottom:1px solid var(--line)}.grp small{font-weight:400;font-size:14px;color:var(--soft)}
+.tools{display:flex;gap:8px}.in{flex:1;height:44px;border:1.5px solid var(--edge);border-radius:10px;padding:0 12px;display:flex;align-items:center;color:var(--soft)}
+.tgl{display:flex;padding:3px;border-radius:11px;background:var(--fill)}.tgl span{padding:0 12px;display:grid;place-items:center;border-radius:8px;font-weight:600;font-size:15px}.tgl span:first-child{background:var(--ink);color:var(--bg)}
+.map{display:flex;margin-top:12px;font-size:13px;color:var(--soft)}.map div{flex:1}.map span{display:block;position:relative;height:24px;background:var(--fill);border-right:2px solid var(--bg);margin-bottom:3px}.map i{position:absolute;top:4px;bottom:4px;width:2px;background:#e23a45}.map i.s{top:0;bottom:0;width:4px}
+.read .kind{color:var(--soft);font-weight:600}.read h1{font-size:32px;line-height:1.15;font-weight:800;margin:4px 0 18px}
+.read .txt{font:21px/1.6 var(--serif)}.read .txt p+p,.read .txt ul{margin-top:.8em}.read ul{padding-left:1.2em;margin-bottom:0}.read li::marker{color:var(--blue)}
+.where{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center}.where small{color:var(--soft);display:block}.where .big{color:var(--blue);font-weight:700;font-size:18px}
+.acts{display:flex;align-items:center;gap:20px;justify-content:flex-end;min-height:46px}.acts .del{color:var(--red);font-weight:600}
+.f{margin-bottom:18px}.f>b{display:block;font-weight:600;margin-bottom:6px}.f .in{color:var(--ink);height:48px}.f small{display:block;color:var(--soft);font-size:14px;margin-top:5px}
+.two{display:flex;gap:12px}.two>*{flex:1}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--fill)}.seg span{display:grid;place-items:center;height:42px;border-radius:9px}.seg span:nth-child(2){background:var(--btn);color:#fff}
+.ed{border:1.5px solid var(--edge);border-radius:10px;overflow:hidden}.ed>div{display:flex;gap:26px;align-items:center;height:48px;padding:0 20px;background:var(--fill);font-size:18px}.ed>p{padding:20px 22px;font:19px/1.6 var(--serif);min-height:var(--eh,340px)}
+.caret{border-right:2px solid var(--blue)}
+
+/* A: everything beside each other */
+.A{display:grid;grid-template-columns:272px 1fr;height:100%}
+.A>.side{display:flex;flex-direction:column;gap:18px;padding:24px 16px 20px;overflow-y:auto}.A>.side>*{flex:none}
+.side h2{font-size:14px;font-weight:600;color:#ffffffc4;margin:4px 0 2px 8px}.side .s{display:flex;align-items:center;gap:12px;min-height:46px;padding:5px 8px;border-radius:10px;line-height:1.2}
+.side .s span:nth-child(2){flex:1}.side .s small{color:#ffffffc4;font-size:14px}.side .s:hover{background:#ffffff1f}.side .s.on{background:#ffffff33;font-weight:700}.side .slot{width:30px;display:grid;place-items:center;flex:none}
+.side .end{margin-top:auto;padding:8px;font-weight:600}
+.A .page{overflow-y:auto;padding:36px 44px 110px}
+.A .split{display:grid;grid-template-columns:minmax(340px,440px) 1fr;height:100%;overflow:hidden}
+.A .list{overflow-y:auto;border-right:1px solid var(--line);padding-bottom:110px}.A .top{padding:22px 20px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.A .top h1{font-size:23px;line-height:1.15;font-weight:800}.A .top p{color:var(--soft);margin:3px 0 14px}
+.A .pane{overflow-y:auto;padding:22px 44px 110px}.A .pane>*{max-width:700px;margin-inline:auto}
+
+/* B: the phone screens, opened up to the full width */
+.B>.head{padding:22px 0}.wrap{width:min(1160px,100% - 64px);margin-inline:auto}
+.B .bar{display:flex;align-items:center;gap:24px}.B .find{flex:1;max-width:560px;margin-inline:auto}
+.B .body{padding:32px 0 110px}
+.B .hero{display:flex;gap:26px;align-items:center;margin-top:26px}.B .hero h1{font-size:36px;line-height:1.1;font-weight:800}.B .hero p{margin-top:6px}
+.B .cols{display:grid;grid-template-columns:300px 1fr;gap:44px;align-items:start}.B .cols>aside{position:sticky;top:24px}
+.B .narrow{max-width:720px;margin-inline:auto}.B .back{display:inline-flex;align-items:center;gap:6px}
+.B .chap{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;border-bottom:1px solid var(--line)}.B .chap small{color:var(--soft);white-space:nowrap}
+
+.pick{position:fixed;z-index:9;left:50%;bottom:18px;translate:-50%;display:flex;gap:4px;padding:6px;border-radius:14px;background:#10131c;color:#fff;box-shadow:0 0 0 1px #ffffff40;font-weight:600;font-size:15px;white-space:nowrap}
+.pick a{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:9px}.pick a[aria-current]{background:#fff;color:#10131c}.pick hr{border:0;width:1px;background:#ffffff40;margin:6px}
+</style></head>
+<body><div id="app" style="height:100%"></div>
+<script>
+const I = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const FIND = I('M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20'), PLUS = I('M12 5v14M5 12h14'), BACK = I('M15 5l-7 7 7 7');
+const star = on => `<svg class="star${on ? ' s' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>`;
+const GROUPS = [
+  ['Books', '', [['The Moving Mind', 'Nina Valter', '#7a3558', 48], ['Quiet Mornings', 'Lena Vidor', '#1d5e6b', 31], ['The Student and the Café', 'Paul Ristan', '#4b6b2f', 12], ['The Long Walk Home', 'Ada Fennimore', '#2f4a8f', 300], ['Small Rooms', 'Ivo Marsh', '#8a5a1c', 9], ['On Paying Attention', 'Clara Voss', '#554a8c', 57]]],
+  ['Videos and posts', 'vid', [['Sleep and memory, lecture three', 'The Sleep Lab Hour', '', 6], ['How maps lie', 'Atlas Evenings', '', 4]]],
+  ['Notebooks', 'nb', [['Blue notebook', '', '#2f56c9', 22], ['Lectures', '', '#1f7a50', 15]]],
+];
+const cover = ([t, a, c], k, more = '', style = '') => `<span class="cover ${k} ${more}" style="background:${c};${style}"><b>${t}</b><i>${k ? '' : a}</i></span>`;
+const NOTES = [
+  ['1. The seated mind', 'p. 12–40', [['p. 17', '', 'Walking is the oldest way of thinking.', 1], ['p. 23', '', 'The first step is always awkward. The tenth goes unnoticed.'], ['p. 26–29', 'Why we stop thinking at a desk', 'A chair asks the body to be quiet, and a quiet body soon asks the mind for the same.', 1], ['p. 38', '', 'A problem carried around the block comes home lighter.']]],
+  ['2. Attention in motion', 'p. 44–97', [['p. 51', 'Attention is a place', 'We do not lose attention, we leave the place where it was.'], ['p. 66', '', 'Rhythm holds what willpower drops.'], ['p. 84', 'Try: one question per walk', 'Leave with one question, not with five.', 1]]],
+];
+const list = (link, on) => NOTES.map(([g, p, ns]) => `<div class="grp">${g}<small>${p}, ${ns.length} notes</small></div>` + ns.map(([l, t, x, s]) =>
+  `<a class="note${on === l ? ' on' : ''}" href="${link}"><span class="loc">${l}</span><span>${t && `<b>${t}</b>`}<p>${x}</p></span>${star(s)}</a>`).join('')).join('');
+const map = `<div class="map">${[[17, 23, 26, 38], [51, 66, 84], [104, 131], [160, 171, 188], [214]].map((ps, i) => `<div><span>${ps.map(p => `<i class="${[17, 26, 84, 171].includes(p) ? 's' : ''}" style="left:${(p - i * 50) * 2}%"></i>`).join('')}</span>${i * 50 + 1}</div>`).join('')}</div>`;
+const tools = `<div class="tools"><span class="in">Search here</span><span class="tgl"><span>Skim</span><span>Read</span></span></div>`;
+const day = v => `<a class="day" href="#${v}-note"><b>Note of the day</b><q>A chair asks the body to be quiet, and a quiet body soon asks the mind for the same.</q><small>The Moving Mind, p. 26–29</small></a>`;
+const shelves = v => GROUPS.map(([g, k, items]) => `<section class="group"><h2>${g}</h2><div class="shelf">${items.map(s => `<a href="#${v}-book">${cover(s, k)}<small>${k === 'vid' ? s[1] : s[3] + ' notes'}</small></a>`).join('')}</div></section>`).join('');
+const note = v => `<article class="read"><span class="kind">Text</span><h1>Why we stop thinking at a desk</h1><div class="txt"><p>A chair asks the body to be quiet, and a quiet body soon asks the mind for the same. The author calls this <b>the seated mind</b>: it finishes tasks, but rarely starts anything.</p><p>Three signs that it is time to get up:</p><ul><li>the same sentence read twice,</li><li>a tab opened without a reason,</li><li>an answer that comes too quickly.</li></ul></div>
+  <div class="where">${cover(GROUPS[0][2][0], '', '', '--w:52px;padding:0;font-size:0').replace('<b>', '<b hidden>').replace('<i>', '<i hidden>')}<span><b>The Moving Mind</b><small>Nina Valter</small><span class="big">Pages 26–29</span><small>1. The seated mind</small></span></div></article>`;
+const fields = `<div class="f"><b>Where it’s from</b><span class="in">The Moving Mind</span></div><div class="two"><div class="f"><b>Page</b><span class="in">26</span></div><div class="f"><b>To (optional)</b><span class="in">29</span></div></div><div class="f"><b>Chapter (optional)</b><span class="in">1. The seated mind</span></div><div class="f"><b>What is this</b><div class="seg"><span>Quote</span><span>Text</span><span>My thought</span></div></div>`;
+const editor = h => `<div class="f" style="--eh:${h}"><b>Text</b><div class="ed"><div><b>B</b><i>I</i>${I('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}</div><p>A chair asks the body to be quiet, and a quiet body soon asks the mind for the same<span class="caret"></span></p></div></div>`;
+const about = `<div class="f"><b>What it’s about (optional with text)</b><span class="in">Why we stop thinking at a desk</span><small>Short, the way you would look for it later.</small></div>`;
+
+const side = on => `<nav class="side paper"><a href="#a-home"><span class="name">LOCIARY</span></a><a class="find" href="#a-home">${FIND}Search all notes</a><a class="b w" href="#a-new">${PLUS}Add a note</a>
+  ${GROUPS.map(([g, k, items]) => `<div><h2>${g}</h2>${items.map((s, i) => `<a class="s${on && !k && !i ? ' on' : ''}" href="#a-book"><span class="slot">${cover(s, k, 'mini')}</span><span>${s[0]}</span><small>${s[3]}</small></a>`).join('')}</div>`).join('')}<a class="end" href="#a-home">Settings</a></nav>`;
+const A = {
+  home: () => `<div class="A">${side()}<main class="page">${day('a')}${shelves('a')}</main></div>`,
+  split: (right, on) => `<div class="A">${side(1)}<main class="split"><section class="list"><div class="top"><h1>The Moving Mind</h1><p>Nina Valter, 48 notes, 9 starred</p>${tools}${map}</div>${list('#a-note', on)}</section><section class="pane">${right}</section></main></div>`,
+  book: () => A.split(`<div style="padding-top:26vh;text-align:center"><b style="font-size:19px">Pick a note on the left</b><p style="color:var(--soft)">It opens here, and the list stays where it is.</p></div>`),
+  note: () => A.split(`<div class="acts">${star(1)}<span class="del">Delete</span><a class="link" href="#a-new">Edit</a></div>${note('a')}`, 'p. 26–29'),
+  new: () => A.split(`<div class="acts"><h1 style="font-size:20px;margin-right:auto">New note</h1><a class="link" href="#a-note">Close</a><a class="b p" href="#a-note">Save</a></div><div style="padding-top:16px">${fields}${editor('210px')}${about}<a class="b" href="#a-new">Save and add next</a></div>`),
+};
+const head = (more = '') => `<header class="head paper"><div class="wrap"><div class="bar"><a href="#b-home"><span class="name">LOCIARY</span></a><a class="find" href="#b-home">${FIND}Search all notes</a><a class="b w" href="#b-new">${PLUS}Add a note</a></div>${more}</div></header>`;
+const back = (to, t) => `<a class="link back" href="#b-${to}">${BACK}${t}</a>`;
+const B = {
+  home: () => `<div class="B">${head()}<main class="body wrap">${day('b')}${shelves('b')}</main></div>`,
+  book: () => `<div class="B">${head(`<div class="hero">${cover(GROUPS[0][2][0], '')}<div><h1>The Moving Mind</h1><p>Nina Valter<br>48 notes, 9 starred</p></div></div>`)}<main class="body wrap cols"><aside>${tools}${map}<div style="margin-top:22px">${NOTES.map(([g, p]) => `<a class="chap" href="#b-book"><b>${g}</b><small>${p}</small></a>`).join('')}</div></aside><section style="margin-top:-20px">${list('#b-note')}</section></main></div>`,
+  note: () => `<div class="B">${head()}<main class="body wrap"><div class="narrow"><div class="acts" style="margin-bottom:22px"><span style="margin-right:auto">${back('book', 'The Moving Mind')}</span>${star(1)}<span class="del">Delete</span><a class="link" href="#b-new">Edit</a></div>${note('b')}</div></main></div>`,
+  new: () => `<div class="B">${head()}<main class="body wrap"><div class="acts" style="margin-bottom:22px"><h1 style="font-size:24px;margin-right:auto">New note</h1><a class="link" href="#b-book">Close</a><a class="b" href="#b-new">Save and add next</a><a class="b p" href="#b-note">Save</a></div><div class="cols" style="grid-template-columns:360px 1fr"><div>${fields}${about}</div>${editor('440px')}</div></main></div>`,
+};
+const SCREENS = [['home', 'Home'], ['book', 'Book'], ['note', 'Note'], ['new', 'New note']];
+function show() {
+  const [, v, s] = location.hash.match(/^#([ab])-(home|book|note|new)$/) ?? [, 'a', 'home'], tab = (to, t, on) => `<a href="#${to}"${on ? ' aria-current="page"' : ''}>${t}</a>`;
+  document.getElementById('app').innerHTML = (v === 'a' ? A : B)[s]() + `<nav class="pick" aria-label="Proposals">${tab(`a-${s}`, 'A: side by side', v === 'a')}${tab(`b-${s}`, 'B: wide pages', v === 'b')}<hr>${SCREENS.map(([k, t]) => tab(`${v}-${k}`, t, k === s)).join('')}</nav>`;
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', show);
+show();
+</script></body></html>

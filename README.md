@@ -31,11 +31,11 @@ All three are equal. A paper notebook is not an extra detail on a note from a bo
 
 ## How to use it
 
-LOCIARY is a web app made for the phone. It is online, but registration is closed: for now it has one user, its owner.
+LOCIARY is a web app made for the phone, with a wider layout on a computer. It is online, but registration is closed: for now it has one user, its owner.
 
 **Put it on the home screen.** On an iPhone, open the app in Safari, tap Share, then "Add to Home Screen". It then opens like any other app, without the browser bar.
 
-**Add a note.** Tap **+** and choose the book, video or notebook, or add a new one. Enter the page or the time, and say what the note is:
+**Add a note.** Tap **+** and choose the book, video or notebook, or add a new one. Enter the page, a range of pages or the time, and say what the note is:
 
 - **Quote**: the exact words from the source
 - **Text**: a longer passage or an explanation

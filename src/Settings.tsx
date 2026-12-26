@@ -33,7 +33,7 @@ export function Settings({ toast }: Shared) {
         <p>All your books, videos, notebooks and notes in one file. Keep it somewhere safe.</p>
         <button className="b" onClick={download} disabled={busy}>{busy ? 'Preparing…' : 'Download everything'}</button>
         <h2>Look</h2>
-        <p>Light or dark follows your phone.</p>
+        <p>Light or dark follows your phone or computer.</p>
         <h2>Book covers</h2>
         <p>Titles and covers come from <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a>. Only the title you type is sent there, never your notes.</p>
       </div>

@@ -22,7 +22,7 @@ export function groupNotes(source: Source, chapters: Chapter[], shown: Note[], a
   if (used.length)
     groups = [
       ...used.map(({ c }) => {
-        const notes = shown.filter((n) => n.chapter_id === c.id), p = notes.flatMap((n) => n.page ?? []);
+        const notes = shown.filter((n) => n.chapter_id === c.id), p = notes.flatMap((n) => [n.page ?? [], n.page_to ?? []].flat());
         const from = Math.min(...p), to = Math.max(...p);
         return { title: c.name, pages: !p.length ? '' : from === to ? `p. ${from}` : `p. ${from}–${to}`, notes };
       }),

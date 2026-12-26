@@ -30,7 +30,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .row h2{font-size:19px;font-weight:700}
 .shelf{list-style:none;margin:0;display:flex;gap:14px;overflow-x:auto;padding:2px 16px 6px;scroll-padding:16px;scroll-snap-type:x proximity;scrollbar-width:none}
 .shelf::-webkit-scrollbar{display:none}
-.shelf>li{flex:none;scroll-snap-align:start}
+.shelf>li{flex:none;scroll-snap-align:start;width:100px}.shelf>li:has(.vid){width:208px}.shelf>li:has(.nb){width:124px}
 .cap{display:block;margin-top:7px;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .book{display:flex;flex-direction:column;justify-content:space-between;width:100px;height:150px;padding:11px 6px 11px 15px;border-radius:3px 7px 7px 3px;color:#fff;position:relative;overflow:hidden}
 .book::before{content:"";position:absolute;inset:0 auto 0 7px;width:1.5px;background:#0003}
@@ -75,7 +75,7 @@ mark{background:var(--pen) 0 100%/100% 6px no-repeat;color:inherit;padding-botto
 .src{align-items:center}.src b{display:block;font-weight:700;line-height:1.25}
 .src small,.note small{font-size:14px;color:var(--soft)}
 .note a>span:last-child{flex:1}
-.note .loc{flex:0 0 64px;white-space:nowrap;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.note .loc{flex:0 0 64px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
 .note b{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .note p{font:16px/1.45 'Literata Variable',Georgia,serif;margin:4px 0 2px;padding-bottom:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .only{display:inline-block;font-size:14px;font-weight:600;padding:2px 8px;margin:4px 0;border:1.5px dashed var(--soft);border-radius:6px}
@@ -112,7 +112,7 @@ fieldset{border:0;margin:0 0 16px;padding:0}
 .new{padding:14px 14px 1px;border-radius:12px;background:var(--fill);margin-bottom:16px}
 .sw{display:flex;gap:8px}.sw label{margin:0}.sw span{display:block;width:44px;height:44px;border-radius:10px;border:4px solid var(--fill)}
 .sw :checked+span{box-shadow:0 0 0 3px var(--ink)}
-.two{display:flex;gap:10px}.two>:first-child{flex:1}.two>:not(:first-child){flex:0 0 112px}
+.two{display:flex;gap:10px}.two>:first-child{flex:1}.two>:not(:first-child){flex:0 0 112px}.two.pages>*{flex:1}
 .rich b,.rich i{display:inline;line-height:inherit}.rich b{font-weight:700}.rich i{font-style:italic}
 .rich ul{margin:.35em 0;padding-left:1.25em}.rich li{margin:.2em 0}.rich li::marker{color:var(--blue)}
 .ed{border:1.5px solid var(--edge);border-radius:10px}
@@ -127,7 +127,8 @@ form.full .ed{border:0;box-shadow:none}form.full .fmt{border-radius:0;padding:4p
 dialog{width:min(340px,100% - 32px);border:0;border-radius:18px;padding:22px;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0a0c12a6}
 dialog h2{font-size:20px;line-height:1.2}dialog p{margin:8px 0 18px;color:var(--soft)}dialog div{display:grid;gap:8px}
-.toast{position:absolute;left:16px;right:92px;bottom:calc(26px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:13px 16px;font-weight:600}
+/* Below the bar, so Back and Save stay in reach. */
+.toast{position:absolute;z-index:3;top:calc(64px + env(safe-area-inset-top));left:50%;translate:-50%;width:max-content;max-width:calc(100% - 32px);pointer-events:none;text-align:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:13px 16px;font-weight:600}
 .toast:empty{display:none}
 .sub{font-weight:700}
 .f .err{margin:5px 0 0}
@@ -168,7 +169,7 @@ dialog h2{font-size:20px;line-height:1.2}dialog p{margin:8px 0 18px;color:var(--
 .tgl button{position:relative}.tgl button::after{content:"";position:absolute;inset:-3px 0}
 .list{scroll-margin-top:var(--th,0px)}
 .send>.b+.b{margin-top:10px;background:var(--bg)}
-.book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.book img[hidden]{display:none}
+.book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sug{margin:-6px 0 14px;outline:0}.sug button:not(.tb),.sug>div{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:6px 0;text-align:left;border-top:1px solid var(--line)}
 .sug b{display:block;line-height:1.25;overflow-wrap:anywhere}.sug small{font-size:14px;color:var(--soft)}.sug>div>:nth-child(2){flex:1}.sug .hint:empty{display:none}
 .chs>div{display:flex;gap:6px;align-items:flex-start}.chs .f{flex:1;margin-bottom:12px}.chs .ib{height:48px}.ib.del{color:var(--red)}
@@ -176,6 +177,39 @@ dialog h2{font-size:20px;line-height:1.2}dialog p{margin:8px 0 18px;color:var(--
 form+.acts{padding:4px 16px 0}.acts .f{margin:0 0 10px}.acts select+.b{margin-top:10px}
 .foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font-weight:600}
 .set{padding:0 16px}.set h2{font-size:17px;padding:22px 0 4px}.set .b{margin-top:10px}.set .foot{padding:4px 0 0}.set a{color:var(--blue);font-weight:600}
+.wide,.chaps{display:none}
+
+/* A large screen: the same screens across the full width. The height keeps a phone on its side out. */
+@media screen and (min-width:900px) and (min-height:500px){
+ body{display:block;place-items:normal;background:var(--bg)}
+ .app{--w:760px;--pad:max(32px,(100% - var(--w))/2);width:auto;height:100dvh;border-radius:0;box-shadow:none}
+ .app:has(.shelf,.hero,.write){--w:1160px}.app:has(form.full){--w:900px}
+ .wide,.top,.ink{background-attachment:fixed}
+ .wide{display:flex;align-items:center;gap:24px;flex:none;padding:18px max(32px,(100% - 1160px)/2);background-color:var(--head);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:#fff}
+ .wide>:first-child{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;padding-bottom:9px;background:var(--pen) 0 100%/100% 8px no-repeat}
+ .wide .find{flex:0 1 560px;height:48px;margin:0 auto}.wide .b{width:auto;background:#fff;color:#2340a8}.wide :focus-visible,.top :focus-visible{outline-color:#fff}
+ .wide~.fab,.wide~main .top .find{display:none}.wide~main .top{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+ .app:has(.bar input) .wide .find{visibility:hidden}
+ .bar{padding:6px var(--pad)}.bar .ib:first-child{margin-left:-11px}.bar .tb:last-child{margin-right:-12px}
+ .chips{padding-inline:var(--pad)}
+ main{padding:0 var(--pad) 64px}
+ .app:has(#email){--w:440px}.top{margin-inline:-50vw;padding-inline:calc(50vw + 16px)}
+ .hero{margin-inline:-50vw;padding:12px 50vw 28px;gap:26px}.hero h1{font-size:36px}.hero .book{width:124px;height:186px}
+ .day,.row,.shelf,.foot{margin-inline:0;padding-inline:0}.day{margin-top:32px;padding:22px 26px}.day q{font-size:24px}
+ .shelf{flex-wrap:wrap;gap:26px 22px;overflow:visible}
+ .shelf>li,.shelf .book{width:124px}.shelf .book{height:186px}.shelf .book b{font-size:17px}
+ .cols{padding-top:24px}.cols>.list{max-width:816px}
+ .cols:has(.tools){display:grid;grid-template-columns:340px 1fr;gap:0 44px;align-items:start}.cols>.empty{grid-column:2}
+ .tools{top:24px;padding:0;border:0;max-height:calc(100dvh - 210px);overflow-y:auto}
+ .list,.note,.grp{scroll-margin-top:0}.grp{padding-top:10px}section+section>.grp{padding-top:28px}
+ .chaps{display:block;margin-top:16px}.chaps button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line)}
+ .chaps b{overflow-wrap:anywhere}.chaps small{flex:none;font-size:14px;color:var(--soft)}
+ .note a:hover,.src:hover{background:var(--fill)}
+ .read{padding-top:36px}.read h1{font-size:32px}
+ form:has(.write):not(.full){display:grid;grid-template:repeat(9,auto) 1fr/360px 1fr;column-gap:44px;padding:28px 0}
+ form:not(.full)>.write{grid-area:1/2/-1/2;margin:0}form:not(.full) #text{min-height:max(300px,100dvh - 330px)}
+ .toast{top:104px}
+}
 @media print{
  :root{color-scheme:light}
  html,body,.app,main{display:block;width:auto;height:auto;overflow:visible;background:none;border-radius:0;box-shadow:none;padding:0}

@@ -27,14 +27,14 @@ isOneToOne: false
                   ]
                 },"notes": {
                   Row: {
-                    "body": string,"chapter_id": string | null,"created_at": string,"id": string,"kind": string,"page": number | null,"seconds": number | null,"source_id": string,"starred": boolean,"title": string,"user_id": string
+                    "body": string,"chapter_id": string | null,"created_at": string,"id": string,"kind": string,"page": number | null,"page_to": number | null,"seconds": number | null,"source_id": string,"starred": boolean,"title": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string,"chapter_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"page"?: number | null,"seconds"?: number | null,"source_id": string,"starred"?: boolean,"title"?: string,"user_id"?: string
+                    "body"?: string,"chapter_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"page"?: number | null,"page_to"?: number | null,"seconds"?: number | null,"source_id": string,"starred"?: boolean,"title"?: string,"user_id"?: string
                   }
                   Update: {
-                    "body"?: string,"chapter_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"page"?: number | null,"seconds"?: number | null,"source_id"?: string,"starred"?: boolean,"title"?: string,"user_id"?: string
+                    "body"?: string,"chapter_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"page"?: number | null,"page_to"?: number | null,"seconds"?: number | null,"source_id"?: string,"starred"?: boolean,"title"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

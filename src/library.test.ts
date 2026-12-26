@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { countNotes, readAll } from './library';
+import { countNotes, pagesOf, readAll } from './library';
 
 vi.mock('./supabase', () => ({ supabase: {} }));
 
@@ -17,4 +17,8 @@ test('a failed page is an error, not a shorter list', async () => {
 
 test('note count', () => {
   expect([0, 1, 2].map(countNotes)).toEqual(['0 notes', '1 note', '2 notes']);
+});
+
+test('one page or a range', () => {
+  expect([{ page: 26, page_to: null }, { page: 26, page_to: 29 }, { page: null, page_to: null }].map(pagesOf)).toEqual(['26', '26–29', '']);
 });

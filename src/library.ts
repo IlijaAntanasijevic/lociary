@@ -81,6 +81,9 @@ export const chaptersOf = (l: Library, sourceId: string) =>
 export const put = <T extends { id: string }>(list: T[], row: T) =>
   list.some((x) => x.id === row.id) ? list.map((x) => (x.id === row.id ? row : x)) : [row, ...list];
 
+// "26" or "26–29"
+export const pagesOf = (n: Pick<Note, 'page' | 'page_to'>) => [n.page, n.page_to].filter(Boolean).join('–');
+
 export const position = (n: Note) => n.page ?? n.seconds ?? Infinity;
 export const byPosition = (a: Note, b: Note) => position(a) - position(b) || a.created_at.localeCompare(b.created_at);
 

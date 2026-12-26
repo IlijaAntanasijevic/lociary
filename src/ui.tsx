@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { coverUrl } from './books';
-import type { Chapter, Library, Note, Source } from './library';
+import { type Chapter, type Library, type Note, type Source, pagesOf } from './library';
 import { plain, rich } from './richtext';
 import { back, hasMoved, saveScroll, startScroll } from './route';
 import { cut, has, pieces } from './search';
@@ -26,6 +26,7 @@ export const Icon = ({ d }: { d: string }) => <svg className="i" viewBox="0 0 24
 export const CROSS = 'M6 6l12 12M18 6L6 18';
 export const BIN = 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13';
 export const FIND = 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20';
+export const PLUS = 'M12 5v14M5 12h14';
 export const BackButton = () => <button className="ib" onClick={back} aria-label="Back"><Icon d="M15 5l-7 7 7 7" /></button>;
 
 export const Bar = ({ title, ink, children }: { title: string; ink?: boolean; children?: ReactNode }) => (
@@ -70,7 +71,27 @@ export function Ask({ q, onClose }: { q: Question; onClose: () => void }) {
 export const Paint = ({ s, ws }: { s: string; ws: string[] }) =>
   ws.length ? pieces(s, ws).map(({ t, hit }, k) => (hit ? <mark key={k}>{t}</mark> : t)) : s;
 
+// An iPhone loads a cover again whenever a screen creates a new picture for it, so a loaded picture moves from screen to screen.
+const photos = new Map<number, HTMLImageElement>();
+function photoOf(id: number) {
+  const kept = photos.get(id);
+  if (kept && !kept.isConnected) return kept;
+  const img = Object.assign(new Image(), { alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', src: coverUrl(id) });
+  img.onload = () => photos.set(id, img);
+  img.onerror = () => img.remove();
+  return img;
+}
+
 export function SourceCover({ source: s }: { source: Pick<Source, 'id' | 'type' | 'title' | 'author' | 'color' | 'cover_id'> }) {
+  const book = useRef<HTMLSpanElement>(null);
+  // The photo lies over the drawn cover, which stays when the photo does not load.
+  useLayoutEffect(() => {
+    if (!s.cover_id || !book.current) return;
+    const img = photoOf(s.cover_id);
+    book.current.append(img);
+    return () => img.remove();
+  }, [s.cover_id]);
+
   if (s.type === 'video')
     return (
       <span className="vid">
@@ -80,11 +101,9 @@ export function SourceCover({ source: s }: { source: Pick<Source, 'id' | 'type' 
     );
   if (s.type === 'notebook') return <span className="nb" style={{ background: COLORS[s.color!] }}><b>{s.title}</b></span>;
   return (
-    <span className="book" style={{ background: COVERS[parseInt(s.id.slice(-6), 16) % COVERS.length] }}>
+    <span className="book" ref={book} style={{ background: COVERS[parseInt(s.id.slice(-6), 16) % COVERS.length] }}>
       <b>{s.title}</b>
       <i>{s.author}</i>
-      {/* The photo lies over the drawn cover, which stays when the photo does not load. */}
-      {s.cover_id && <img key={s.cover_id} src={coverUrl(s.cover_id)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.hidden = true; }} />}
     </span>
   );
 }
@@ -96,7 +115,7 @@ export const SourceRow = ({ source: s, count, ws = [] }: { source: Source; count
   </a>
 );
 
-export const placeOf = (n: Note) => (n.page ? `p. ${n.page}` : n.seconds != null ? clock(n.seconds) : '');
+export const placeOf = (n: Note) => (n.page ? `p. ${pagesOf(n)}` : n.seconds != null ? clock(n.seconds) : '');
 
 export const NoText = ({ source }: { source: Source }) => (
   <span className="only">{source.type === 'notebook' ? 'Only on paper' : 'No text yet'}</span>

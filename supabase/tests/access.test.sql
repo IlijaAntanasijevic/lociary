@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(40);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'ana@lociary.test'),
@@ -29,6 +29,10 @@ select throws_ok($$insert into notes (kind, body, source_id) values ('other', 'x
 select throws_ok($$insert into notes (body) values ('Nowhere')$$, '23502', null, 'a note needs a source');
 select throws_ok($$insert into notes (body, source_id) values (' ', '11111111-0000-0000-0000-000000000001')$$, '23514', null, 'a note needs a title or text');
 select throws_ok($$insert into notes (body, source_id, page, seconds) values ('x', '11111111-0000-0000-0000-000000000001', 5, 60)$$, '23514', null, 'a note has a page or a time, not both');
+select lives_ok($$insert into notes (body, source_id, page, page_to) values ('x', '11111111-0000-0000-0000-000000000002', 26, 29)$$, 'a note can cover several pages');
+select throws_ok($$insert into notes (body, source_id, page, page_to) values ('x', '11111111-0000-0000-0000-000000000002', 26, 26)$$, '23514', null, 'the last page comes after the first');
+select throws_ok($$insert into notes (body, source_id, page_to) values ('x', '11111111-0000-0000-0000-000000000002', 29)$$, '23514', null, 'a last page needs a first one');
+select throws_ok($$insert into notes (body, source_id, seconds, page_to) values ('x', '11111111-0000-0000-0000-000000000002', 60, 29)$$, '23514', null, 'a time has no last page');
 select throws_ok($$insert into notes (body, source_id, chapter_id) values ('x', '11111111-0000-0000-0000-000000000002', '22222222-0000-0000-0000-000000000001')$$, '23503', null, 'a chapter must belong to the same book');
 select throws_ok($$insert into sources (type, title, url) values ('video', 'x', 'javascript:alert(1)')$$, '23514', null, 'only web links are accepted');
 select throws_ok($$insert into sources (type, title) values ('notebook', 'x')$$, '23514', null, 'a notebook needs a color');

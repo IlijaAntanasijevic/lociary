@@ -1,4 +1,5 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { ExportScreen } from './ExportScreen';
 import { type Library, loadLibrary, starNote } from './library';
 import { Login } from './Login';
@@ -6,24 +7,40 @@ import { NoteForm } from './NoteForm';
 import { NoteScreen } from './NoteScreen';
 import { useRoute } from './route';
 import { type Query, SearchScreen } from './SearchScreen';
-import { ListScreen, Shelf, ShelfHead, SignOut } from './Shelf';
+import { ListScreen, Shelf, ShelfHead, SignOut, WideHead } from './Shelf';
 import { Settings } from './Settings';
 import { SourceForm } from './SourceForm';
 import { SourceScreen } from './SourceScreen';
 import { supabase } from './supabase';
-import { Ask, Empty, GROUPS, Gone, Icon, type Question, type Shared } from './ui';
+import { Ask, Empty, GROUPS, Gone, Icon, PLUS, type Question, type Shared } from './ui';
 
 export function App() {
   const [userId, setUserId] = useState<string | null>(); // undefined until the saved session is read
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_, session) => setUserId(session?.user.id ?? null));
+    const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
+      // Without a connection a saved sign-in that needs renewing also arrives as "no session", but it is still there.
+      if (event === 'INITIAL_SESSION' && !session && isAuthRetryableFetchError((await supabase.auth.getSession()).error)) return setOffline(true);
+      setUserId(session?.user.id ?? null);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Trying again reloads the page, because the sign-in library repeats its last failure for a minute.
   // The key drops one account's notes from memory before another account's are shown.
-  return <div className="app">{userId ? <Notes key={userId} userId={userId} /> : userId === null ? <Login /> : null}</div>;
+  return <div className="app">{userId ? <Notes key={userId} userId={userId} /> : userId === null ? <Login /> : <Loading failed={offline} onRetry={() => location.reload()} />}</div>;
 }
+
+const Loading = ({ failed, onRetry, children }: { failed: boolean; onRetry: () => void; children?: ReactNode }) => (
+  <main>
+    <ShelfHead />
+    {failed ? (
+      <div role="alert"><Empty title="Your notes did not load" text="Check your connection and try again."><button className="b p" onClick={onRetry}>Try again</button></Empty></div>
+    ) : <p className="empty" role="status">Loading your shelf…</p>}
+    {children}
+  </main>
+);
 
 const NO_QUERY: Query = { text: '', type: 'all' };
 
@@ -42,16 +59,7 @@ function Notes({ userId }: { userId: string }) {
   }, []);
   useEffect(load, [load]);
 
-  if (!library)
-    return (
-      <main>
-        <ShelfHead />
-        {failed ? (
-          <div role="alert"><Empty title="Your notes did not load" text="Check your connection and try again."><button className="b p" onClick={load}>Try again</button></Empty></div>
-        ) : <p className="empty" role="status">Loading your shelf…</p>}
-        <SignOut />
-      </main>
-    );
+  if (!library) return <Loading failed={failed} onRetry={load}><SignOut /></Loading>;
 
   const shared: Shared = {
     userId, library, ask: setQuestion,
@@ -77,8 +85,11 @@ function Notes({ userId }: { userId: string }) {
   const note = library.notes.find((n) => n.id === id);
   const source = library.sources.find((s) => s.id === (note ? note.source_id : id));
 
+  const add = screen === 'source' && source ? `#new-${source.id}` : '#new';
+  const newSearch = () => setQuery(NO_QUERY);
+
   function show() {
-    if (screen === '') return <Shelf {...shared} onSearch={() => setQuery(NO_QUERY)} />;
+    if (screen === '') return <Shelf {...shared} onSearch={newSearch} />;
     if (screen === 'search') return <SearchScreen {...shared} query={query} setQuery={setQuery} />;
     if (screen === 'source' && source) return <SourceScreen {...shared} source={source} />;
     if (screen === 'export' && source) return <ExportScreen {...shared} source={source} />;
@@ -94,9 +105,10 @@ function Notes({ userId }: { userId: string }) {
 
   return (
     <>
+      <WideHead add={add} onSearch={newSearch} />
       <Fragment key={route}>{show()}</Fragment>
       {!['new', 'edit', 'export', 'settings'].includes(screen!) && (
-        <a className="fab" href={screen === 'source' && source ? `#new-${source.id}` : '#new'} aria-label="Add a note"><Icon d="M12 5v14M5 12h14" /></a>
+        <a className="fab" href={add} aria-label="Add a note"><Icon d={PLUS} /></a>
       )}
       <div className="toast" role="status">{message}</div>
       {question && <Ask q={question} onClose={() => setQuestion(null)} />}

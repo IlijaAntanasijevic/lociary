@@ -3,12 +3,18 @@ import { noteOfDay } from './grouping';
 import { countNotes, countStarred } from './library';
 import { plain } from './richtext';
 import { supabase } from './supabase';
-import { Bar, Empty, FIND, GROUPS, Icon, Screen, type Shared, SourceCover, SourceRow, placeOf } from './ui';
-
-const WIDTH = { book: 100, video: 208, notebook: 124 };
+import { Bar, Empty, FIND, GROUPS, Icon, PLUS, Screen, type Shared, SourceCover, SourceRow, placeOf } from './ui';
 
 export const ShelfHead = ({ children }: { children?: ReactNode }) => (
   <><div className="strip" /><header className="top"><h1 tabIndex={-1}>LOCIARY</h1>{children}</header></>
+);
+// On a large screen this stays on top of every screen; a phone never shows it.
+export const WideHead = ({ add, onSearch }: { add: string; onSearch: () => void }) => (
+  <header className="wide">
+    <a href="#">LOCIARY</a>
+    <a className="find" href="#search" onClick={onSearch}><Icon d={FIND} />Search all notes</a>
+    <a className="b" href={add}><Icon d={PLUS} />Add a note</a>
+  </header>
 );
 export const SignOut = () => <div className="foot"><button onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button></div>;
 
@@ -36,7 +42,7 @@ export function Shelf({ library: { sources, notes }, onSearch }: Shared & { onSe
             <div className="row"><h2>{title}</h2><a href={`#list-${type}`} aria-label={`${title}, show all`}>All ({items.length})</a></div>
             <ul className="shelf">
               {items.map((s) => (
-                <li key={s.id} style={{ width: WIDTH[type] }}>
+                <li key={s.id}>
                   <a href={`#source-${s.id}`}>
                     <SourceCover source={s} />
                     <span className="cap">{type === 'video' ? s.author : countNotes(notes.filter((n) => n.source_id === s.id).length)}</span>

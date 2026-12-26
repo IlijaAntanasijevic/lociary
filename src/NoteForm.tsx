@@ -1,7 +1,7 @@
 import { type FormEvent, type InputHTMLAttributes, useEffect, useRef, useState } from 'react';
 import { type Draft, getDraft, setDraft } from './drafts';
 import { Editor } from './Editor';
-import { type Note, chaptersOf, put, saveChapter, saveNote, saveSource } from './library';
+import { type Note, chaptersOf, pagesOf, put, saveChapter, saveNote, saveSource } from './library';
 import { back, replace } from './route';
 import { same } from './search';
 import { Field, SourceFields, checkSource, toSource } from './SourceFields';
@@ -11,17 +11,17 @@ import { CROSS, GROUPS, Icon, KINDS, Screen, type Shared } from './ui';
 const NEW: Record<string, string> = { book: 'New book…', video: 'New video or post…', notebook: 'New notebook…' };
 
 const blank = (): Draft => ({
-  id: crypto.randomUUID(), kind: 'quote', source: '', page: '', time: '', title: '', text: '',
+  id: crypto.randomUUID(), kind: 'quote', source: '', page: '', pageTo: '', time: '', title: '', text: '',
   chapter: '', newChapterId: crypto.randomUUID(), chName: '',
   newSourceId: crypto.randomUUID(), sTitle: '', sAuthor: '', sUrl: '', color: 'blue', cover: '',
 });
 const fromNote = (n: Note): Draft => ({
   ...blank(), id: n.id, kind: n.kind, source: n.source_id, chapter: n.chapter_id ?? '', title: n.title, text: n.body,
-  page: n.page ? String(n.page) : '', time: n.seconds != null ? clock(n.seconds) : '',
+  page: n.page ? String(n.page) : '', pageTo: n.page_to ? String(n.page_to) : '', time: n.seconds != null ? clock(n.seconds) : '',
 });
 
 type Props = Shared & { note?: Note; sourceId?: string };
-type Next = { draft: Partial<Draft>; page: number | null };
+type Next = { draft: Partial<Draft>; pages: string };
 
 // "Save and add next" starts a fresh form that keeps the source, chapter and kind.
 export function NoteForm(props: Props) {
@@ -59,18 +59,21 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
 
   function check() {
     const e: typeof bad = {};
-    const page = v.page.trim(), time = v.time.trim(), seconds = type === 'video' && time ? parseTime(time) : null;
+    const page = v.page.trim(), pageTo = v.pageTo.trim(), time = v.time.trim(), seconds = type === 'video' && time ? parseTime(time) : null;
     if (!type) e.source = 'Choose a book, video or notebook, so the note has a place.';
     if (isNew) Object.assign(e, checkSource(v, v.source, library.sources, 'Choose it in the list above.'));
     if (type && type !== 'video') {
-      if (page ? !/^[1-9]\d{0,4}$/.test(page) : type === 'notebook') e.page = page ? 'Enter a page number, like 84.' : 'Enter the page, so you can find it later.';
+      const number = /^[1-9]\d{0,4}$/;
+      if (page ? !number.test(page) : type === 'notebook' || pageTo) e.page = page ? 'Enter a page number, like 84.' : pageTo ? 'Enter the first page too.' : 'Enter the page, so you can find it later.';
+      else if (pageTo && !(number.test(pageTo) && Number(pageTo) > Number(page))) e.pageTo = `Enter a page after ${page}, or leave it empty.`;
     }
     if (chapter === 'new' && !v.chName.trim()) e.chName = 'Enter a chapter name.';
     else if (chapter === 'new' && chapters.some((c) => c.id !== v.newChapterId && same(c.name, v.chName))) e.chName = 'This chapter already exists. Choose it in the list above.';
     if (type === 'video' && time && seconds === null) e.time = 'Enter it as 12:40, or paste a link that includes a time.';
     if (!v.title.trim() && !v.text) e.title = 'Add some text, or at least what the note is about.';
     setBad(e);
-    return Object.keys(e).length ? null : { page: type !== 'video' && page ? Number(page) : null, seconds };
+    const paged = type !== 'video';
+    return Object.keys(e).length ? null : { page: paged && page ? Number(page) : null, page_to: paged && pageTo ? Number(pageTo) : null, seconds };
   }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -100,7 +103,7 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
       setDraft(userId, name);
       update((l) => ({ ...l, notes: put(l.notes, saved) }));
       if (more) {
-        onNext({ draft: { source: source_id, chapter: chapter_id ?? '', kind: v.kind }, page: saved.page });
+        onNext({ draft: { source: source_id, chapter: chapter_id ?? '', kind: v.kind }, pages: pagesOf(saved) });
         return toast('Saved. Add the next one');
       }
       if (note) back();
@@ -122,9 +125,9 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
     <Field id={id} label={label} value={v[id]} error={bad[id]} hint={hint} onText={(text) => change({ [id]: text })} {...attrs} />
   );
 
-  const lastPage = Math.max(0, ...library.notes.filter((n) => n.source_id === v.source).map((n) => n.page ?? 0));
+  const lastPage = Math.max(0, ...library.notes.filter((n) => n.source_id === v.source).map((n) => n.page_to ?? n.page ?? 0));
   const hint = type === 'video' ? 'You can also paste a YouTube link that includes a time.'
-    : next?.page ? `Your last note was from page ${next.page}.`
+    : next?.pages ? `Your last note was from ${next.pages.includes('–') ? 'pages' : 'page'} ${next.pages}.`
     : [type === 'notebook' && 'No page numbers? Write one in the corner as you go.', lastPage > 0 && `The furthest page so far is ${lastPage}.`].filter(Boolean).join(' ');
 
   return (
@@ -151,8 +154,14 @@ function Form({ note, sourceId, next, onNext, userId, library, update, toast, as
             </select>
             {error('source')}
           </div>
-          {type === 'video' ? field('time', 'Time', { inputMode: 'text', placeholder: '12:40' }) : type && field('page', 'Page', { inputMode: 'numeric' })}
+          {type === 'video' && field('time', 'Time', { inputMode: 'text', placeholder: '12:40' })}
         </div>
+        {type && type !== 'video' && (
+          <div className="two pages">
+            {field('page', 'Page', { inputMode: 'numeric' })}
+            {field('pageTo', 'To (optional)', { inputMode: 'numeric' })}
+          </div>
+        )}
         {hint && <p className="hint place">{hint}</p>}
         {isNew && (
           <div className="new">

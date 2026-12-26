@@ -82,6 +82,17 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 
 **Done when:** you use it every day instead of Bookopedia and leafing through notebooks.
 
+### Complaints from daily use
+
+The items marked done are online since 26 December 2026.
+
+- [x] A note cannot be given a page range (e.g. 26-29). Imported Bookopedia notes already show one ("Pages 25-26") and that display is fine, but there is no way to enter it. Done: a second, optional field "To"; imported notes stay as they are.
+- [ ] Book covers sometimes load, disappear, then load again and stay. Can this be fixed? A loaded cover now moves from screen to screen instead of loading again; to be confirmed on the phone.
+- [x] Move the alerts (saved, error and so on) to the top center of the screen.
+- [x] On a laptop or larger monitor the app should fit that screen instead of imitating a phone. The phone look stays exactly as it is now. First a plan with realistic visual examples, then the owner decides. Two proposals are in [design/desktop.html](design/desktop.html); the owner chose B, wide pages.
+- [ ] Removing the app from the phone's recent apps signs the owner out. Can the sign-in be kept? Found: after an hour the sign-in has to be renewed, and without a connection the app showed the sign-in screen although the sign-in was still saved. It now offers "Try again"; to be confirmed on the phone.
+- [ ] Last of all: registration form, sign in with Google, forgotten password. (Registration is also listed in phase 8.)
+
 ## Phase 7: Search by meaning
 
 - [ ] Choose an AI service that handles several languages, with a cost estimate

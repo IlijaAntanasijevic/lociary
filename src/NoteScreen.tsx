@@ -1,4 +1,4 @@
-import { type Note, type Source, deleteNote } from './library';
+import { type Note, type Source, deleteNote, pagesOf } from './library';
 import { rich } from './richtext';
 import { back } from './route';
 import { clock, isYouTube, link, openAt } from './time';
@@ -36,7 +36,7 @@ export function NoteScreen({ note: n, source: s, library, update, toast, ask, st
         {n.body ? <blockquote className="rich">{rich(oneLineQuote ? `“${n.body}”` : n.body)}</blockquote> : (
           <>
             <NoText source={s} />
-            <p className="paper">{s.type === 'notebook' && n.page ? `The full note is on paper: ${s.title}, page ${n.page}.` : 'Only the place is saved, without text.'}</p>
+            <p className="paper">{s.type === 'notebook' && n.page ? `The full note is on paper: ${s.title}, ${n.page_to ? 'pages' : 'page'} ${pagesOf(n)}.` : 'Only the place is saved, without text.'}</p>
             <a className="b p" href={edit}>Type it up</a>
           </>
         )}
@@ -48,7 +48,7 @@ export function NoteScreen({ note: n, source: s, library, update, toast, ask, st
           <span>
             <b>{s.title}</b>
             {s.author && <small>{s.author}</small>}
-            <span className="big">{s.type === 'video' ? (n.seconds != null ? `At ${clock(n.seconds)}` : 'No time saved') : n.page ? `Page ${n.page}` : 'No page saved'}</span>
+            <span className="big">{s.type === 'video' ? (n.seconds != null ? `At ${clock(n.seconds)}` : 'No time saved') : n.page ? `${n.page_to ? 'Pages' : 'Page'} ${pagesOf(n)}` : 'No page saved'}</span>
             {chapter && <small>{chapter.name}</small>}
           </span>
         </a>

@@ -37,7 +37,7 @@ test('many notes are grouped by page range; a filter keeps the same ranges', () 
 
 test('chapters come in the order of the book, and notes without one are not lost', () => {
   const chapters = [{ id: 'late', name: 'Late' }, { id: 'early', name: 'Early' }, { id: 'empty', name: 'Empty' }] as Chapter[];
-  const all = [note('1', 5, { chapter_id: 'early' }), note('2', 9, { chapter_id: 'early' }), note('3', 80, { chapter_id: 'late' }), note('4', null)];
+  const all = [note('1', 5, { chapter_id: 'early' }), note('2', 7, { page_to: 9, chapter_id: 'early' }), note('3', 80, { chapter_id: 'late' }), note('4', null)];
   expect(shape(groupNotes(book, chapters, all, all))).toEqual([['Early', 'p. 5–9', 2], ['Late', 'p. 80', 1], ['No chapter', '', 1]]);
 });
 

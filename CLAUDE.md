@@ -82,7 +82,7 @@ The local test account is in `supabase/seed.sql`. `npm run dev` uses the local d
 ### Look
 
 - The "Pencil" direction: blue squared-paper header; red only for underlines, stars and deletion.
-- Check at 375 px wide, in light and dark. Buttons at least 44 px, input text at least 16 px.
+- Check at 375 px and at 1440 px wide, in light and dark. The large-screen layout starts at 900 px and never changes the phone. Buttons at least 44 px, input text at least 16 px.
 - No emoji icons and no gradients.
 
 ### Work
