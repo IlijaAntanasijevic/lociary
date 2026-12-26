@@ -22,6 +22,7 @@ A note may have a title and no text yet. For a notebook that means "Only on pape
 - `src/`: the app.
 - `scripts/`: the one-time import from Bookopedia. Its input and output stay in `import/`, which git ignores.
 - `supabase/migrations/`: the database. `supabase/tests/`: database tests.
+- `public/`: icons, the home screen manifest and `_headers`, which limits what the online app may load and connect to.
 - `.githooks/`: secret protection.
 
 ## Technology
@@ -41,6 +42,7 @@ npm run db:test      # database and access tests
 npm run db:types     # after every migration: types from the database
 npm run db:reset     # wipes the local database and restores sample data
 npm run build        # type check and build
+npx wrangler deploy  # after a build: puts dist/ online on Cloudflare, only when the owner asks
 ```
 
 The local test account is in `supabase/seed.sql`. `npm run dev` uses the local database: its address and public key go into `.env.development.local`, and `npx supabase status` prints them. `.env.local` holds the online project and is what `npm run build` uses.
