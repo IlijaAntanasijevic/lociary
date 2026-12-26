@@ -19,6 +19,7 @@ A note may have a title and no text yet. For a notebook that means "Only on pape
 - `ROADMAP.md`: order of work. Work only on the current phase.
 - `design/DESIGN.md`: agreed features and look.
 - `design/prototype.html`: live prototype. The app follows its look and behavior.
+- `README.md`: what the app is and how to use it. Its pictures are in `design/screenshots/`: dark theme, made-up notes only.
 - `src/`: the app.
 - `scripts/`: the one-time import from Bookopedia. Its input and output stay in `import/`, which git ignores.
 - `supabase/migrations/`: the database. `supabase/tests/`: database tests.

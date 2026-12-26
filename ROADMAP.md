@@ -2,7 +2,7 @@
 
 This file tracks what is done and what comes next. Work goes in order, one phase at a time. A phase is finished only when everything under "Done when" is true.
 
-**Now:** phase 6, the app is online, waits for the owner's check on the phone and a week of use
+**Now:** phase 6, online and checked on the phone, a week of daily use runs until 2 January 2027
 
 Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can do.
 
@@ -77,7 +77,7 @@ Marks: `[x]` done, `[ ]` not done, `(owner)` a step only the project owner can d
 - [x] Put the app online: https://lociary.lociary.workers.dev
 - [x] Ready for the home screen: icon, name, no browser bar
 - [x] Check in an iPhone simulator: keyboard, writing, scrolling
-- [ ] (owner) Add it to the phone's home screen and check there: keyboard, writing, scrolling
+- [x] (owner) Add it to the phone's home screen and check there: keyboard, writing, scrolling
 - [ ] (owner) One week of daily use and a list of complaints
 
 **Done when:** you use it every day instead of Bookopedia and leafing through notebooks.
