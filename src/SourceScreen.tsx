@@ -27,7 +27,7 @@ export function SourceScreen({ library, source: s, star }: Shared & { source: So
   const chapters = library.chapters.filter((c) => c.source_id === s.id);
   const groups = groupNotes(s, chapters, shown, all);
 
-  // On a phone the search and the map stay on top, so jumping to a note has to stop below them.
+  // The search and the map stay on top, so jumping to a note has to stop below them.
   useLayoutEffect(() => { list.current?.style.setProperty('--th', `${tools.current?.offsetHeight ?? 0}px`); });
 
   function change(part: Partial<typeof kept>) {
@@ -46,43 +46,41 @@ export function SourceScreen({ library, source: s, star }: Shared & { source: So
         <SourceCover source={s} />
         <div><h1>{s.title}</h1><p>{s.author && <>{s.author}<br /></>}{countStarred(all)}</p></div>
       </div>
-      <div className="cols">
-        {large && (
-          <div className="tools" ref={tools}>
-            <div>
-              <input type="search" enterKeyHint="search" autoComplete="off" placeholder="Search here" aria-label={`Search in: ${s.title}`}
-                value={filter.text} onChange={(e) => change({ text: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-              <button className="st" aria-pressed={filter.starred} aria-label="Starred only" onClick={() => change({ starred: !filter.starred })}><StarIcon /></button>
-              <div className="tgl">
-                {[false, true].map((on) => <button key={String(on)} aria-pressed={read === on} onClick={() => setRead((reading = on))}>{on ? 'Read' : 'Skim'}</button>)}
-              </div>
+      {large && (
+        <div className="tools" ref={tools}>
+          <div>
+            <input type="search" enterKeyHint="search" autoComplete="off" placeholder="Search here" aria-label={`Search in: ${s.title}`}
+              value={filter.text} onChange={(e) => change({ text: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+            <button className="st" aria-pressed={filter.starred} aria-label="Starred only" onClick={() => change({ starred: !filter.starred })}><StarIcon /></button>
+            <div className="tgl">
+              {[false, true].map((on) => <button key={String(on)} aria-pressed={read === on} onClick={() => setRead((reading = on))}>{on ? 'Read' : 'Skim'}</button>)}
             </div>
-            {map && <MapStrip map={map} notes={shown} onJump={jump} />}
-            {chapters.length > 0 && (
-              <nav className="chaps" aria-label="Chapters">
-                {groups.map((g, i) => <button key={g.title} onClick={() => list.current!.children[i]!.scrollIntoView()}><b>{g.title}</b><small>{g.pages}</small></button>)}
-              </nav>
-            )}
           </div>
-        )}
-        <div className="list" ref={list}>
-          {groups.map((g) => (
-            <section key={g.title}>
-              {g.title && <h2 className="grp">{g.title}<small>{g.pages && `${g.pages}, `}{countNotes(g.notes.length)}</small></h2>}
-              {g.notes.map((n) => <NoteRow key={n.id} note={n} source={s} ws={ws} onStar={star} inSource whole={large && read} part={map ? partOf(n, map) : undefined} />)}
-            </section>
-          ))}
+          {map && <MapStrip map={map} notes={shown} onJump={jump} />}
+          {chapters.length > 0 && (
+            <nav className="chaps" aria-label="Chapters">
+              {groups.map((g, i) => <button key={g.title} onClick={() => list.current!.children[i]!.firstElementChild!.scrollIntoView()}><b>{g.title}</b><small>{g.pages}</small></button>)}
+            </nav>
+          )}
         </div>
-        {!all.length ? <Empty title="No notes" text="Add the first one with the button in the corner." />
-          : !shown.length && (ws.length
-            ? <Empty title="Not found here" text="Try a shorter word, or search all notes from the shelf." />
-            : <Empty title="No starred notes here" text="Tap the star next to a note to keep it within reach." />)}
+      )}
+      <div className="list" ref={list}>
+        {groups.map((g) => (
+          <section key={g.title}>
+            {g.title && <h2 className="grp">{g.title}<small>{g.pages && `${g.pages}, `}{countNotes(g.notes.length)}</small></h2>}
+            {g.notes.map((n) => <NoteRow key={n.id} note={n} source={s} ws={ws} onStar={star} inSource whole={large && read} part={map ? partOf(n, map) : undefined} />)}
+          </section>
+        ))}
       </div>
+      {!all.length ? <Empty title="No notes" text="Add the first one with the button in the corner." />
+        : !shown.length && (ws.length
+          ? <Empty title="Not found here" text="Try a shorter word, or search all notes from the shelf." />
+          : <Empty title="No starred notes here" text="Tap the star next to a note to keep it within reach." />)}
     </Screen>
   );
 }
 
-// Where a row stops when it is scrolled to: the top of the screen, or below the search and the map.
+// Where a row stops when it is scrolled to: below the search and the map.
 const topOf = (row: Element) => row.closest('main')!.getBoundingClientRect().top + parseFloat(getComputedStyle(row).scrollMarginTop);
 
 // The book seen from the side: a line for every note, thicker when starred. Marks the part being read.

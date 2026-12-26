@@ -198,12 +198,9 @@ form+.acts{padding:4px 16px 0}.acts .f{margin:0 0 10px}.acts select+.b{margin-to
  .day,.row,.shelf,.foot{margin-inline:0;padding-inline:0}.day{margin-top:32px;padding:22px 26px}.day q{font-size:24px}
  .shelf{flex-wrap:wrap;gap:26px 22px;overflow:visible}
  .shelf>li,.shelf .book{width:124px}.shelf .book{height:186px}.shelf .book b{font-size:17px}
- .cols{padding-top:24px}.cols>.list{max-width:816px}
- .cols:has(.tools){display:grid;grid-template-columns:340px 1fr;gap:0 44px;align-items:start}.cols>.empty{grid-column:2}
- .tools{top:24px;padding:0;border:0;max-height:calc(100dvh - 210px);overflow-y:auto}
- .list,.note,.grp{scroll-margin-top:0}.grp{padding-top:10px}section+section>.grp{padding-top:28px}
- .chaps{display:block;margin-top:16px}.chaps button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line)}
- .chaps b{overflow-wrap:anywhere}.chaps small{flex:none;font-size:14px;color:var(--soft)}
+ .tools{display:flex;flex-wrap:wrap;gap:12px 28px;padding:16px 0 12px}.tools>div{flex:1 1 420px}.tools>.map{flex-basis:560px;margin:0}
+ .chaps{display:flex;flex:0 0 100%;gap:8px;overflow-x:auto;scrollbar-width:thin}.chaps button{display:flex;align-items:center;gap:10px;flex:none;max-width:440px;height:44px;padding:0 14px;border-radius:10px;background:var(--fill)}
+ .chaps b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chaps small{flex:none;font-size:14px;color:var(--soft)}
  .note a:hover,.src:hover{background:var(--fill)}
  .read{padding-top:36px}.read h1{font-size:32px}
  form:has(.write):not(.full){display:grid;grid-template:repeat(9,auto) 1fr/360px 1fr;column-gap:44px;padding:28px 0}

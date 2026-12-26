@@ -33,7 +33,7 @@ Name: LOCIARY (loci + library). Check the trademark and domain before launch. Th
 - Type: Figtree for the interface, Literata for note text.
 - Alerts (saved, error) appear at the top center, below the bar.
 - Light and dark follow the phone or computer.
-- Large screen (from 900 px wide): the same screens across the full width. The name, search and "Add a note" stay on top, the shelf wraps into rows, a book has its search, page map and chapters in a side column, and a note is written with its details on the left and the text on the right. The phone look does not change. Proposal B in [desktop.html](desktop.html).
+- Large screen (from 900 px wide): the same screens across the full width. The name, search and "Add a note" stay on top, the shelf wraps into rows, a book has its search, page map and chapters above the notes, where they stay while scrolling, and a note is written with its details on the left and the text on the right. The phone look does not change. Started from proposal B in [desktop.html](desktop.html), which still shows them in a side column.
 - Live prototype: [prototype.html](prototype.html). The three directions compared: [directions.html](directions.html).
 
 ## Not drawn yet
